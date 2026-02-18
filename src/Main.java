@@ -71,18 +71,21 @@ public class Main {
         fillChestsMap2(tiledMap2);
 
         // 7. Create maps from Tiled data
-        // Map 1 - 1 zombie for testing
-        final int[][] zombieSpawnsMap1 = {{15, 10}};
-        final Map map1 = createMapFromTiled(tiledMap1, 6, 30, zombieSpawnsMap1);
+        // Map 1 - 3 bats
+        final int[][] batSpawnsMap1 = {{5, 5}, {20, 8}, {12, 15}};
 
-        // Map 2 - no enemies
-        final Map map2 = createMapFromTiled(tiledMap2, 5, 10);
+        final Map map1 = createMapFromTiled(tiledMap1, 6, 30, null, batSpawnsMap1, null);
+
+        // Map 2 - 2 zombies
+        final int[][] zombieSpawnsMap2 = {{10, 10}, {20, 15}};
+        final Map map2 = createMapFromTiled(tiledMap2, 5, 10, zombieSpawnsMap2, null, null);
 
         // Map 3 (castle entrance) - no enemies
         final Map map3 = createMapFromTiled(tiledMap3, 8, 12);
 
-        // Map 4 (castle lvl1) - no enemies
-        final Map map4 = createMapFromTiled(tiledMap4, 12, 18);
+        // Map 4 (castle lvl1) - 2 knights
+        final int[][] knightSpawnsMap4 = {{10, 10}, {20, 15}};
+        final Map map4 = createMapFromTiled(tiledMap4, 12, 18, null, null, knightSpawnsMap4);
 
         // Map 5 (castle lvl2) - no enemies
         final Map map5 = createMapFromTiled(tiledMap5, 15, 20);
@@ -186,14 +189,14 @@ public class Main {
      */
     private static Map createMapFromTiled(TiledGameIntegration tiled,
                                           int playerStartX, int playerStartY) {
-        return createMapFromTiled(tiled, playerStartX, playerStartY, null);
+        return createMapFromTiled(tiled, playerStartX, playerStartY, null,null,null);
     }
 
     /**
      * Creates a Map from TiledGameIntegration data with zombie spawns.
      */
     private static Map createMapFromTiled(TiledGameIntegration tiled,
-                                          int playerStartX, int playerStartY, int[][] zombieSpawns) {
+                                          int playerStartX, int playerStartY, int[][] zombieSpawns, int [][] batSpawns, int [][] knightSpawns) {
         // Get dimensions
         int width = tiled.getMapWidthInTiles();
         int height = tiled.getMapHeightInTiles();
@@ -215,6 +218,16 @@ public class Main {
             enemySpawnsList.add(zombieSpawns);
             System.out.println("[DEBUG] Aggiunti " + zombieSpawns.length + " zombie alla mappa");
         }
+            if (batSpawns != null && batSpawns.length > 0) {
+                enemyTypes.add("Bat");
+                enemySpawnsList.add(batSpawns);
+                System.out.println("[DEBUG] Aggiunti " + batSpawns.length + " bat alla mappa");
+            }
+            if (knightSpawns != null && knightSpawns.length > 0) {
+                enemyTypes.add("Knight");
+                enemySpawnsList.add(knightSpawns);
+                System.out.println("[DEBUG] Aggiunti " + knightSpawns.length + " knight alla mappa");
+            }
 
         System.out.println("[DEBUG] Created map from Tiled: " + width + "x" + height +
                           ", objects=" + worldObjects.size() + ", triggers=" + triggerZones.size());
@@ -303,6 +316,9 @@ public class Main {
 
         Chest c1 = tiled.getChest(1);
         if (c1 != null) c1.setItem(new Sword());
+
+        Chest c2 = tiled.getChest(2);
+        if (c2 != null) c2.setItem(new Bow());
 
         // Leave other chests empty or add more items
         System.out.println("[DEBUG] Filled chests in map1");

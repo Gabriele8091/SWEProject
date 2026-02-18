@@ -11,15 +11,15 @@ final class GamePanel extends JPanel {
     private static final int GAME_WIDTH = 512;  // 32 tiles * 16px (dimensione logica del gioco)
     private static final int GAME_HEIGHT = 512; // 32 tiles * 16px
     private static final int SPRITE_SIZE = 100; // Dimensione sprite nel file PNG
+    private static final int BAT_SIZE = 32;
+    private static final int KNIGHT_SIZE = 128;
     private static final Color HP_BAR_BACKGROUND = Color.RED;
     private static final Color HP_BAR_FOREGROUND = Color.GREEN;
     private static final int HP_BAR_HEIGHT = 4;
     private static final int HP_BAR_OFFSET = 6;
 
     // Fallback colors per entità senza texture
-    private static final Color BAT_COLOR = new Color(255, 105, 180);
     private static final Color SKELETON_COLOR = new Color(200, 200, 200);
-    private static final Color KNIGHT_COLOR = new Color(139, 69, 19);
     private static final Color BOSS_COLOR = new Color(148, 0, 211);
     private static final Color ENEMY_COLOR = Color.RED;
 
@@ -33,6 +33,8 @@ final class GamePanel extends JPanel {
     // Sprite per player e zombie (prima texture 100x100)
     private BufferedImage playerSprite;
     private BufferedImage zombieSprite;
+    private BufferedImage batSprite;
+    private BufferedImage knightSprite;
 
     public GamePanel(final EntityManager entityManager, final World world) {
         this.entityManager = entityManager;
@@ -45,6 +47,16 @@ final class GamePanel extends JPanel {
         // Carica le texture
         loadSprites();
     }
+
+    private BufferedImage scaleImage(BufferedImage original, int newWidth, int newHeight) {
+        BufferedImage scaled = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2d = scaled.createGraphics();
+        g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g2d.drawImage(original, 0, 0, newWidth, newHeight, null);
+        g2d.dispose();
+        return scaled;
+    }
+
 
     /**
      * Carica gli sprite da file PNG.
@@ -61,6 +73,15 @@ final class GamePanel extends JPanel {
             BufferedImage zombieSheet = ImageIO.read(new File("pngs/Zombie.png"));
             zombieSprite = zombieSheet.getSubimage(0, 0, SPRITE_SIZE, SPRITE_SIZE);
             System.out.println("[DEBUG] Caricato sprite zombie da Zombie.png");
+
+            BufferedImage batSheet = ImageIO.read(new File("pngs/Bat.png"));
+            batSprite = batSheet.getSubimage(64, 0, BAT_SIZE, BAT_SIZE);
+            System.out.println("[DEBUG] Caricato sprite bat da Bat.jpeg");
+
+            BufferedImage knightSheet = ImageIO.read(new File("pngs/knight.png"));
+            BufferedImage knightFrame = knightSheet.getSubimage(0, 0, KNIGHT_SIZE, KNIGHT_SIZE);
+            knightSprite = scaleImage(knightFrame, 64, 64);  // Scala a 32x32
+            System.out.println("[DEBUG] Caricato sprite knight da knight.jpg");
 
         } catch (IOException e) {
             System.err.println("[ERROR] Impossibile caricare sprite: " + e.getMessage());
@@ -157,10 +178,16 @@ final class GamePanel extends JPanel {
                 g.setColor(Color.YELLOW);
                 g.fillRect(x + TILE_SIZE / 4, y - 4, TILE_SIZE / 2, 4);
             } else if (entity instanceof Knight) {
-                g.setColor(KNIGHT_COLOR);
-                g.fillOval(x, y, TILE_SIZE, TILE_SIZE);
-                g.setColor(Color.LIGHT_GRAY);
-                g.fillRect(x + TILE_SIZE - 8, y + TILE_SIZE / 4, 4, TILE_SIZE / 2);
+                if (knightSprite != null) {
+                    // Sprite scalato a 32x32, centrato sul tile
+                    int spriteSize = knightSprite.getWidth();
+                    int offsetX = (spriteSize - TILE_SIZE) / 2;
+                    int offsetY = (spriteSize - TILE_SIZE) / 2;
+                    g.drawImage(knightSprite, x - offsetX, y - offsetY, null);
+                } else {
+                    g.setColor(Color.ORANGE);
+                    g.fillOval(x, y, TILE_SIZE, TILE_SIZE);
+                }
             } else if (entity instanceof Skeleton) {
                 g.setColor(SKELETON_COLOR);
                 g.fillOval(x, y, TILE_SIZE, TILE_SIZE);
@@ -179,10 +206,16 @@ final class GamePanel extends JPanel {
                     g.fillOval(x, y, TILE_SIZE, TILE_SIZE);
                 }
             } else if (entity instanceof Bat) {
-                g.setColor(BAT_COLOR);
-                g.fillOval(x, y, TILE_SIZE, TILE_SIZE);
-                g.fillOval(x - 4, y + TILE_SIZE / 4, 8, TILE_SIZE / 2);
-                g.fillOval(x + TILE_SIZE - 4, y + TILE_SIZE / 4, 8, TILE_SIZE / 2);
+                if (batSprite != null) {
+                    // Sprite scalato, centrato sul tile
+                    int spriteSize = batSprite.getWidth();
+                    int offsetX = (spriteSize - TILE_SIZE) / 2;
+                    int offsetY = (spriteSize - TILE_SIZE) / 2;
+                    g.drawImage(batSprite, x - offsetX, y - offsetY, null);
+                } else {
+                    g.setColor(Color.DARK_GRAY);
+                    g.fillOval(x, y, TILE_SIZE, TILE_SIZE);
+                }
             } else if (entity instanceof AbstractEnemy) {
                 g.setColor(ENEMY_COLOR);
                 g.fillOval(x, y, TILE_SIZE, TILE_SIZE);
@@ -195,15 +228,15 @@ final class GamePanel extends JPanel {
 
     private void renderHealthBar(final Graphics2D g, final Entity entity, final int x, final int y) {
         final int barWidth = TILE_SIZE;
-        final float hpPercent = (float) entity.getHealth() / (entity instanceof GameCharacter
-            ? ((GameCharacter) entity).getMaxHealth()
-            : 100f);
+        // Usa getMaxHealth() di Entity per tutte le entità
+        final int maxHealth = entity.getMaxHealth();
+        final float hpPercent = maxHealth > 0 ? (float) entity.getHealth() / maxHealth : 1f;
 
-        // Background
+        // Background (barra rossa - HP persi)
         g.setColor(HP_BAR_BACKGROUND);
         g.fillRect(x, y - HP_BAR_OFFSET, barWidth, HP_BAR_HEIGHT);
 
-        // Foreground
+        // Foreground (barra verde - HP rimanenti)
         g.setColor(HP_BAR_FOREGROUND);
         g.fillRect(x, y - HP_BAR_OFFSET, (int) (barWidth * hpPercent), HP_BAR_HEIGHT);
     }

@@ -40,6 +40,7 @@ abstract class Entity extends Observable implements updatable {
 
     private int x, y;
     private int health;
+    private int maxHealth = -1; // -1 significa non ancora inizializzato
     private int speed;
     private int mana;
     private boolean isStunned= false;
@@ -98,7 +99,15 @@ abstract class Entity extends Observable implements updatable {
     }
 
     public void setHealth(int health) {
+        // Se maxHealth non è ancora stato impostato, usa il valore iniziale come massimo
+        if (this.maxHealth < 0) {
+            this.maxHealth = health;
+        }
         this.health = health;
+    }
+
+    public int getMaxHealth() {
+        return maxHealth > 0 ? maxHealth : health;
     }
 
     public int getSpeed() {
