@@ -267,7 +267,7 @@ class Map {
     }
 }
 
-class worldObjectManager{
+class worldObjectManager{//TODO: classe inutile
     private final List<WorldObject> worldObjects;
 
     public worldObjectManager() {
@@ -280,25 +280,25 @@ class worldObjectManager{
         }
     }
 
-    public void interaction(GameCharacter player) {
+/*    public void interaction(GameCharacter player) {
         for (WorldObject worldObject : worldObjects) {
             interactWithWorldObject(player, worldObject);
         }
-    }
+    }*/
 
-    private  void interactWithWorldObject(GameCharacter player, WorldObject worldObject) {
+    /*private  void interactWithWorldObject(GameCharacter player, WorldObject worldObject) {
         boolean b = distanceGameCharacterObject(player, worldObject);
         if (worldObject instanceof Interactive && b) {
             ((Interactive) worldObject).interact(player);
         }
-    }
+    }*/
 
-    private boolean distanceGameCharacterObject(GameCharacter player,WorldObject worldObject){
+   /* private boolean distanceGameCharacterObject(GameCharacter player,WorldObject worldObject){
         int dx = player.getX() - worldObject.getX();
         int dy = player.getY() - worldObject.getY();
         double distance = Math.sqrt(dx * dx + dy * dy);
         return distance <= 1.5; // Interaction range
-    }
+    }*/
 
     public void removeWorldObject(WorldObject worldObject) {
         worldObjects.remove(worldObject);

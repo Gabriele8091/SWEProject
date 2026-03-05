@@ -28,7 +28,6 @@ interface Observer {
 }
 
 interface updatable {
-
     void update();
 }
 
@@ -50,12 +49,21 @@ abstract class Entity extends Observable implements updatable {
     private MovementSystem movementSystem;
     private int attackPower;
 
-    protected int dirX,dirY;
+    protected int dirX, dirY;
+    // Ultima direzione non-zero usata da AnimationSystem (idle/attacco)
+    private int lastDirX = 0, lastDirY = 1; // default DOWN
 
     private  long lastMoveTime=0;
     private  int moveDelay = BASE_MOVE_DELAY; // in milliseconds
     private long lastAttackTime = 0; // Per cooldown attacchi
 
+    // Posizione visiva interpolata (pixel, non tile)
+    // Separata dalla posizione logica: scorre liscia tra un tile e l'altro
+    private float visualX;   // pixel X corrente (usato da GamePanel)
+    private float visualY;   // pixel Y corrente
+    private float fromVisualX; // pixel X di partenza dell'interpolazione
+    private float fromVisualY; // pixel Y di partenza
+    private long  moveStartTime = 0; // quando è iniziato il movimento corrente
 
     @Override
     public void update( ) {
@@ -66,14 +74,38 @@ abstract class Entity extends Observable implements updatable {
             }
             return;
         }
+
         long currentTime = System.currentTimeMillis();
-        if(System.currentTimeMillis() - lastMoveTime >= moveDelay) {
-            if (dirX != 0 || dirY != 0) {
-                getMovementSystem().moveEntity(this, getX() + dirX, getY() + dirY);
-                lastMoveTime=currentTime;
-                setDirX(0);
-                setDirY(0);
+
+        // Durante l'animazione d'attacco blocca il movimento logico
+        // ma aggiorna comunque l'interpolazione visiva
+        if (!isAttacking()) {
+            if (System.currentTimeMillis() - lastMoveTime >= moveDelay) {
+                if (dirX != 0 || dirY != 0) {
+                    fromVisualX = visualX;
+                    fromVisualY = visualY;
+                    moveStartTime = currentTime;
+
+                    getMovementSystem().moveEntity(this, getX() + dirX, getY() + dirY);
+                    lastMoveTime = currentTime;
+                    setDirX(0);
+                    setDirY(0);
+                }
             }
+        } else {
+            // Mentre si attacca azzera la direzione senza sovrascrivere lastDirX/Y
+            dirX = 0;
+            dirY = 0;
+        }
+
+        // Interpolazione visiva: scorre da fromVisual → target ogni frame
+        if (moveDelay > 0) {
+            float targetX = getX() * 16f;
+            float targetY = getY() * 16f;
+            long elapsed = currentTime - moveStartTime;
+            float t = Math.min(1f, (float) elapsed / moveDelay); // 0.0 → 1.0
+            visualX = fromVisualX + (targetX - fromVisualX) * t;
+            visualY = fromVisualY + (targetY - fromVisualY) * t;
         }
     }
 
@@ -84,6 +116,8 @@ abstract class Entity extends Observable implements updatable {
 
     public void setX(int x) {
         this.x = x;
+        // Inizializza la posizione visiva alla posizione logica (prima volta o teletrasporto)
+        if (visualX == 0 && x != 0) { visualX = x * 16f; fromVisualX = visualX; }
     }
 
     public int getY() {
@@ -92,7 +126,13 @@ abstract class Entity extends Observable implements updatable {
 
     public void setY(int y) {
         this.y = y;
+        if (visualY == 0 && y != 0) { visualY = y * 16f; fromVisualY = visualY; }
     }
+
+    /** Posizione X visiva in pixel (interpolata, usare in GamePanel invece di getX()*TILE_SIZE). */
+    public float getVisualX() { return visualX; }
+    /** Posizione Y visiva in pixel (interpolata, usare in GamePanel invece di getY()*TILE_SIZE). */
+    public float getVisualY() { return visualY; }
 
     public int getHealth() {
         return health;
@@ -214,10 +254,35 @@ abstract class Entity extends Observable implements updatable {
     }
     public void setDirX(int dirX) {
         this.dirX = dirX;
+        if (dirX != 0) this.lastDirX = dirX;
     }
     public void setDirY(int dirY) {
         this.dirY = dirY;
+        if (dirY != 0) this.lastDirY = dirY;
     }
+    public int getLastDirX() { return lastDirX; }
+    public int getLastDirY() { return lastDirY; }
+
+    /** Frame corrente del PNG, scritto da AnimationSystem ogni frame e letto da GamePanel. */
+    private java.awt.image.BufferedImage currentSprite;
+
+    public java.awt.image.BufferedImage getCurrentSprite() { return currentSprite; }
+    public void setCurrentSprite(java.awt.image.BufferedImage img) { this.currentSprite = img; }
+    // --- Stato attacco per AnimationSystem ---
+    private boolean isAttacking = false;
+    private long    attackAnimStartTime = 0;
+
+    /** Chiamato da AttackSystem: avvia l'animazione d'attacco. */
+    public void startAttackAnim() {
+        isAttacking = true;
+        attackAnimStartTime = System.currentTimeMillis();
+    }
+    /** Chiamato da AnimationSystem quando il ciclo d'attacco è terminato. */
+    public void endAttackAnim() {
+        isAttacking = false;
+    }
+    public boolean isAttacking()             { return isAttacking; }
+    public long    getAttackAnimStartTime()  { return attackAnimStartTime; }
 }
 
 interface Enemy {
@@ -270,23 +335,22 @@ abstract class AbstractEnemy extends Entity implements Enemy {
     }
     @Override
     public void update() {
-        // Calcola distanza e scegli stato
-        final double distanceToTarget = getMovementSystem().getDistanceFromPlayer(this);
-        final double attackRange = getRange();
-        final double chaseRange = attackRange * 3;
+        // Durante l'animazione d'attacco non cambiare stato né processare movimento
+        if (!isAttacking()) {
+            final double distanceToTarget = getMovementSystem().getDistanceFromPlayer(this);
+            final double attackRange = getRange();
+            final double chaseRange = attackRange * 3;
 
-        if (distanceToTarget <= attackRange) {
-            setState(new AttackState());
-        } else if (distanceToTarget <= chaseRange) {
-            setState(new ChaseState());
-        } else {
-            setState(new PatrolState());
+            if (distanceToTarget <= attackRange) {
+                if (!(state instanceof AttackState)) setState(new AttackState());
+            } else if (distanceToTarget <= chaseRange) {
+                if (!(state instanceof ChaseState))  setState(new ChaseState());
+            } else {
+                if (!(state instanceof PatrolState)) setState(new PatrolState());
+            }
+
+            getState().execute(this);
         }
-
-        // Esegui stato (setta dirX e dirY)
-        getState().execute(this);
-
-        // Muovi con il sistema di cooldown della classe base
         super.update();
     }
 
@@ -486,18 +550,12 @@ class GameCharacter extends Entity{
         setDirX(0);
         setDirY(0);
 
-        // Gestione movimento - only one direction at a time (last input wins)
-        if (inputHandler.isUp()) {
-           setDirY(-1);
-        }
-        if (inputHandler.isDown()) {
-              setDirY(1);
-        }
-        if (inputHandler.isLeft()) {
-                setDirX(-1);
-        }
-        if (inputHandler.isRight()) {
-                setDirX(1);
+        // Non processare input di movimento durante l'attacco
+        if (!isAttacking()) {
+            if (inputHandler.isUp())    setDirY(-1);
+            if (inputHandler.isDown())  setDirY(1);
+            if (inputHandler.isLeft())  setDirX(-1);
+            if (inputHandler.isRight()) setDirX(1);
         }
 
         // Gestione attacco (continuo con cooldown)
@@ -535,7 +593,6 @@ class GameCharacter extends Entity{
                 }
             }
         } else {
-            // Recupera resistenza quando non si corre
             setSpeed(DEFAULT_SPEED);
             if (getResistance() < DEFAULT_RESISTANCE) {
                 setResistance(this.resistance + 1);
@@ -798,14 +855,33 @@ class AttackState extends EnemyState {
 }
 
 class PatrolState extends EnemyState {
+    // Mantiene la stessa direzione per questo intervallo prima di cambiarla
+    private static final long PATROL_CHANGE_INTERVAL = 1200; // ms
+
+    private int currentDirX = 0;
+    private int currentDirY = 1; // parte verso il basso
+    private long lastChangeTime = 0;
+
     @Override
     public void execute(AbstractEnemy enemy) {
-        int dirY = (int) (Math.random() * 3) - 1; // -1, 0, or 1
-        int dirX = (int) (Math.random() * 3) - 1; // -1, 0, or 1
-        enemy.setDirX(dirX);
-        enemy.setDirY(dirY);
-    }
+        long now = System.currentTimeMillis();
 
+        // Cambia direzione solo se è passato abbastanza tempo
+        if (now - lastChangeTime >= PATROL_CHANGE_INTERVAL) {
+            currentDirX = (int) (Math.random() * 3) - 1; // -1, 0, 1
+            currentDirY = (int) (Math.random() * 3) - 1;
+
+            // Evita direzione (0,0) — l'entità rimarrebbe ferma per tutto l'intervallo
+            if (currentDirX == 0 && currentDirY == 0) {
+                currentDirX = 1;
+            }
+
+            lastChangeTime = now;
+        }
+
+        enemy.setDirX(currentDirX);
+        enemy.setDirY(currentDirY);
+    }
 }
 
 

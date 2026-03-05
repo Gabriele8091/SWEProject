@@ -84,7 +84,7 @@ final class World implements updatable, Observer {
                 spawnY = playerStart[1];
                 System.out.println("[DEBUG] World.initializeCurrentMap: Nessun trigger trovato, uso default -> (" + spawnX + ", " + spawnY + ")");
             }
-        } else {
+        } else {//TODO: il secondo if è uguale al primo, si può semplificare
             // Prima mappa, usa posizione di default
             final int[] playerStart = currentMap.getGameCharacterStartPosition();
             spawnX = playerStart[0];

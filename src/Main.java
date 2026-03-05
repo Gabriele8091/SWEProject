@@ -56,7 +56,7 @@ public class Main {
         // 5. Create EntityManager with two-phase initialization
         final EntityManager entityManager = new EntityManager(collisionManager, null, null, null);
 
-        // Create systems
+       // Create systems
         final AttackSystem attackSystem = new AttackSystem(entityManager);
         final MovementSystem movementSystem = new MovementSystem(collisionManager, entityManager);
         final InteractionSystem interactionSystem = new InteractionSystem(worldObjManager);
@@ -70,7 +70,6 @@ public class Main {
         fillChestsMap1(tiledMap1);
         fillChestsMap2(tiledMap2);
 
-        // 7. Create maps from Tiled data
         // Map 1 - 3 bats
         final int[][] batSpawnsMap1 = {{5, 5}, {20, 8}, {12, 15}};
 

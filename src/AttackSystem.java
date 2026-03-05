@@ -15,6 +15,8 @@
         } else if(attacker instanceof AbstractEnemy enemy){
             attackFromEnemy(enemy);
         }
+        // Avvia l'animazione d'attacco sull'attaccante
+        attacker.startAttackAnim();
     }
 
     /**

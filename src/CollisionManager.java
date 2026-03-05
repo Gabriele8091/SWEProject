@@ -102,6 +102,7 @@ final class CollisionManager {
 
         // Check entity collisions
         for (final Entity entity : entities) {
+            System.out.println("posizione entità: " + entity.getClass().getSimpleName() + " pos(" + entity.getX() + "," + entity.getY() + ")");
             if (checkEntityCollision(entity, x, y)) {
                 return true;
             }
