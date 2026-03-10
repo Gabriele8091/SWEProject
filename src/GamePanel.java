@@ -15,6 +15,7 @@ final class GamePanel extends JPanel {
     private static final Color ENEMY_COLOR    = Color.RED;
 
     private final EntityManager entityManager;
+    private final ProjectileSystem projectileSystem;
     private final World world;
     private TiledMapRenderer mapRenderer;
     private final BufferedImage gameBuffer;
@@ -22,12 +23,15 @@ final class GamePanel extends JPanel {
     // Sistema di animazione: carica i PNG e aggiorna entity.currentSprite ogni frame
     private final AnimationSystem animationSystem = new movmentAnimationSystem();
     private final AttackAnimationSystem attackAnimSystem = new AttackAnimationSystem();
+    private final ProjectileAnimationSystem projectileAnimSystem = new ProjectileAnimationSystem();
 
 
-    public GamePanel(final EntityManager entityManager, final World world) {
+    public GamePanel(final EntityManager entityManager, final World world, final ProjectileSystem projectileSystem) {
         this.entityManager = entityManager;
         this.world         = world;
+        this.projectileSystem = projectileSystem;
         this.gameBuffer    = new BufferedImage(GAME_WIDTH, GAME_HEIGHT, BufferedImage.TYPE_INT_ARGB);
+        projectileSystem.setProjectileAnimationSystem(projectileAnimSystem);
         setBackground(Color.BLACK);
         setFocusable(true);
     }
@@ -49,8 +53,10 @@ final class GamePanel extends JPanel {
             mapRenderer.renderBackgroundLayers(bufferG);
             renderEntities(bufferG);
             mapRenderer.renderForegroundLayer(bufferG);
+            renderProjectiles(bufferG);  // sopra tutto, sempre visibile
         } else {
             renderEntities(bufferG);
+            renderProjectiles(bufferG);
         }
 
         renderHUD(bufferG);
@@ -83,6 +89,7 @@ final class GamePanel extends JPanel {
             else
                 animationSystem.animate(entity);
 
+
             // Legge il frame direttamente dall'entità
             final BufferedImage sprite = entity.getCurrentSprite();
             if (sprite != null) {
@@ -94,6 +101,19 @@ final class GamePanel extends JPanel {
             }
 
             renderHealthBar(g, entity, x, y);
+        }
+    }
+    private void renderProjectiles(final Graphics2D g) {
+        for (final Projectile p : projectileSystem.getActiveProjectiles()) {
+            final int x = Math.round(p.getVisualX());
+            final int y = Math.round(p.getVisualY());
+            final BufferedImage sprite = projectileAnimSystem.getSprite(p);
+            if (sprite != null) {
+                g.drawImage(sprite, x - sprite.getWidth() / 2, y - sprite.getHeight() / 2, null);
+            } else {
+                g.setColor(Color.ORANGE);
+                g.fillOval(x - 5, y - 5, 10, 10);
+            }
         }
     }
 
@@ -147,5 +167,7 @@ final class GamePanel extends JPanel {
         g.drawString("WASD=Move X=Attack E=Interact F=Use Shift=Run F11=Fullscreen ESC=Exit",
                 10, GAME_HEIGHT - 10);
     }
+
+
 }
 

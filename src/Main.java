@@ -2,6 +2,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
  * Main class - Entry point for the game.
@@ -60,6 +61,9 @@ public class Main {
         final AttackSystem attackSystem = new AttackSystem(entityManager);
         final MovementSystem movementSystem = new MovementSystem(collisionManager, entityManager);
         final InteractionSystem interactionSystem = new InteractionSystem(worldObjManager);
+        // ProjectileSystem: dipende da CollisionManager e EntityManager
+        final ProjectileSystem projectileSystem = new ProjectileSystem(collisionManager, entityManager);
+        attackSystem.setProjectileSystem(projectileSystem);
 
         // Set systems in EntityManager
         entityManager.setAttackSystem(attackSystem);
@@ -70,24 +74,28 @@ public class Main {
         fillChestsMap1(tiledMap1);
         fillChestsMap2(tiledMap2);
 
-        // Map 1 - 3 bats
+        // Map 1 - 3 batsaaaaaaa
         final int[][] batSpawnsMap1 = {{5, 5}, {20, 8}, {12, 15}};
-
-        final Map map1 = createMapFromTiled(tiledMap1, 6, 30, null, batSpawnsMap1, null);
+        final Map map1 = createMapFromTiled(tiledMap1, 6, 30, null, batSpawnsMap1, null, null, null);
 
         // Map 2 - 2 zombies
         final int[][] zombieSpawnsMap2 = {{10, 10}, {20, 15}};
-        final Map map2 = createMapFromTiled(tiledMap2, 5, 10, zombieSpawnsMap2, null, null);
+        final Map map2 = createMapFromTiled(tiledMap2, 5, 10, zombieSpawnsMap2, null, null, null, null);
 
         // Map 3 (castle entrance) - no enemies
-        final Map map3 = createMapFromTiled(tiledMap3, 8, 12);
+        final int[][] skeletonSpawnsMap3 = {{8, 6}, {18, 10}};
 
-        // Map 4 (castle lvl1) - 2 knights
+        final Map map3 = createMapFromTiled(tiledMap3, 8, 12, null, null, null, skeletonSpawnsMap3, null);
+
+        // Map 4 (castle lvl1) - 2 knights + 2 skeleton in posizioni casuali
         final int[][] knightSpawnsMap4 = {{10, 10}, {20, 15}};
-        final Map map4 = createMapFromTiled(tiledMap4, 12, 18, null, null, knightSpawnsMap4);
+        final Map map4 = createMapFromTiled(tiledMap4, 12, 18, null, null, knightSpawnsMap4, null, null);
 
-        // Map 5 (castle lvl2) - no enemies
-        final Map map5 = createMapFromTiled(tiledMap5, 15, 20);
+        // Map 5 (castle lvl2) - 1 boss in posizione casuale
+        final int mapW5 = tiledMap5.getMapWidthInTiles();
+        final int mapH5 = tiledMap5.getMapHeightInTiles();
+        final int[][] bossSpawnsMap5 = {{mapW5 / 2, mapH5 / 2}};
+        final Map map5 = createMapFromTiled(tiledMap5, 15, 20, null, null, null, null, bossSpawnsMap5);
 
         // 7b. Configure trigger zones based on position
         // map1: tutte le porte vanno a map2 (sono tutte in alto)
@@ -158,10 +166,12 @@ public class Main {
         world.registerMap("castle_lvl2.tmj", map5);
 
         // 12. Create game panel with Tiled renderer
-        final GamePanel gamePanel = new GamePanel(entityManager, world);
-        gamePanel.setMapRenderer(renderer1);  // Set initial renderer
-        world.setGamePanel(gamePanel);  // Set reference for map changes
+        final GamePanel gamePanel = new GamePanel(entityManager, world, projectileSystem);
+        gamePanel.setMapRenderer(renderer1);  // Set initial renderer// Collega sistema proiettili al rendering
+        world.setGamePanel(gamePanel);        // Set reference for map changes
+        world.setProjectileSystem(projectileSystem); // Aggiorna proiettili ogni frame
         gamePanel.addKeyListener(inputHandler);
+        gamePanel.addMouseListener(inputHandler.createMouseAdapter());
         gameLoop.setGamePanel(gamePanel);
 
         // 13. Create fullscreen window
@@ -188,45 +198,31 @@ public class Main {
      */
     private static Map createMapFromTiled(TiledGameIntegration tiled,
                                           int playerStartX, int playerStartY) {
-        return createMapFromTiled(tiled, playerStartX, playerStartY, null,null,null);
+        return createMapFromTiled(tiled, playerStartX, playerStartY, null, null, null, null, null);
     }
 
     /**
      * Creates a Map from TiledGameIntegration data with zombie spawns.
      */
     private static Map createMapFromTiled(TiledGameIntegration tiled,
-                                          int playerStartX, int playerStartY, int[][] zombieSpawns, int [][] batSpawns, int [][] knightSpawns) {
-        // Get dimensions
-        int width = tiled.getMapWidthInTiles();
+                                          int playerStartX, int playerStartY,
+                                          int[][] zombieSpawns, int[][] batSpawns,
+                                          int[][] knightSpawns, int[][] skeletonSpawns,
+                                          int[][] bossSpawns) {
+        int width  = tiled.getMapWidthInTiles();
         int height = tiled.getMapHeightInTiles();
 
-        // Get objects extracted from Tiled
         List<WorldObject> worldObjects = tiled.getAllWorldObjects();
         List<TriggerZone> triggerZones = tiled.getTriggerZones();
+        List<String>      enemyTypes      = new ArrayList<>();
+        List<int[][]>     enemySpawnsList = new ArrayList<>();
+        List<int[][]>     objectSpawns    = new ArrayList<>();
 
-        // NON impostare targetMap qui - viene fatto dopo da configureByHalf/configureByPosition/configureAllTriggers
-
-        // Create enemy types and spawns
-        List<String> enemyTypes = new ArrayList<>();
-        List<int[][]> enemySpawnsList = new ArrayList<>();
-        List<int[][]> objectSpawns = new ArrayList<>();
-
-        // Add zombie spawns if provided
-        if (zombieSpawns != null && zombieSpawns.length > 0) {
-            enemyTypes.add("Zombie");
-            enemySpawnsList.add(zombieSpawns);
-            System.out.println("[DEBUG] Aggiunti " + zombieSpawns.length + " zombie alla mappa");
-        }
-            if (batSpawns != null && batSpawns.length > 0) {
-                enemyTypes.add("Bat");
-                enemySpawnsList.add(batSpawns);
-                System.out.println("[DEBUG] Aggiunti " + batSpawns.length + " bat alla mappa");
-            }
-            if (knightSpawns != null && knightSpawns.length > 0) {
-                enemyTypes.add("Knight");
-                enemySpawnsList.add(knightSpawns);
-                System.out.println("[DEBUG] Aggiunti " + knightSpawns.length + " knight alla mappa");
-            }
+        if (zombieSpawns   != null && zombieSpawns.length   > 0) { enemyTypes.add("Zombie");   enemySpawnsList.add(zombieSpawns);   }
+        if (batSpawns      != null && batSpawns.length      > 0) { enemyTypes.add("Bat");      enemySpawnsList.add(batSpawns);      }
+        if (knightSpawns   != null && knightSpawns.length   > 0) { enemyTypes.add("Knight");   enemySpawnsList.add(knightSpawns);   }
+        if (skeletonSpawns != null && skeletonSpawns.length > 0) { enemyTypes.add("Skeleton"); enemySpawnsList.add(skeletonSpawns); }
+        if (bossSpawns     != null && bossSpawns.length     > 0) { enemyTypes.add("Boss");     enemySpawnsList.add(bossSpawns);     }
 
         System.out.println("[DEBUG] Created map from Tiled: " + width + "x" + height +
                           ", objects=" + worldObjects.size() + ", triggers=" + triggerZones.size());

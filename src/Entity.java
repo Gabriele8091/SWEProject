@@ -471,7 +471,7 @@ class Boss extends AbstractEnemy {
 class GameCharacter extends Entity{
     private static final int DEFAULT_SPEED = 2;  // Leggermente più veloce
     private static final int DEFAULT_HEALTH = 1000;  // Alta per debug
-    private static final int DEFAULT_MANA = 100;
+    private static final int DEFAULT_MANA = 1000;
     private static final int DEFAULT_RANGE = 2;
 
     private final InputHandler inputHandler;

@@ -1,8 +1,19 @@
  class AttackSystem {
     private final EntityManager entityManager;
+    private ProjectileSystem projectileSystem;
 
-    public AttackSystem(EntityManager entityManager) {
+    public AttackSystem(EntityManager entityManager, ProjectileSystem projectileSystem) {
         this.entityManager = entityManager;
+        this.projectileSystem = projectileSystem;
+    }
+
+    /** Costruttore senza ProjectileSystem (usare setProjectileSystem() dopo). */
+    public AttackSystem(EntityManager entityManager) {
+        this(entityManager, null);
+    }
+
+    public void setProjectileSystem(ProjectileSystem ps) {
+        this.projectileSystem = ps;
     }
 
     /**
@@ -10,71 +21,99 @@
      * @param attacker The entity performing the attack
      */
     public void attack(Entity attacker) {
-        if(attacker instanceof GameCharacter player){
+        if (attacker instanceof GameCharacter player) {
             attackFromPlayer(player);
-        } else if(attacker instanceof AbstractEnemy enemy){
+        } else if (attacker instanceof AbstractEnemy enemy) {
             attackFromEnemy(enemy);
+            attacker.startAttackAnim(); // nemici: sempre animazione d'attacco
         }
-        // Avvia l'animazione d'attacco sull'attaccante
-        attacker.startAttackAnim();
     }
 
-    /**
-     * Handles attack from the player character.
-     * Attacks all enemies within range.
-     */
     private void attackFromPlayer(GameCharacter player) {
         Item equipped = player.getInventory().getCurrentlyEquipped();
-        if (equipped == null) {
-            return; // No weapon/spell equipped
+        if (equipped == null) return;
+
+        // ── SPELL ────────────────────────────────────────────────────────────
+        if (equipped instanceof Spell spell ) {
+            // Cerca il nemico più vicino nel raggio
+            Entity target = null;
+            int minDist = Integer.MAX_VALUE;
+            for (Entity entity : entityManager.getEntities()) {
+                if (entity instanceof AbstractEnemy) {
+                    int d = calculateDistance(player, entity);
+                    if (d <= spell.getRange() && d < minDist) {
+                        minDist = d;
+                        target = entity;
+                    }
+                }
+            }
+            // Nessun nemico nel raggio: non fare nulla (no mana, no animazione)
+            if (target == null) return;
+            // Mana insufficiente: non fare nulla
+            if (!spell.canCast(player)) return;
+
+            // Direzione normalizzata verso il bersaglio
+            float dx = target.getX() - player.getX();
+            float dy = target.getY() - player.getY();
+            float len = (float) Math.sqrt(dx * dx + dy * dy);
+            if (len == 0) len = 1;
+            float ndx = dx / len;
+            float ndy = dy / len;
+
+            // Consuma mana, infliggi danno, spawna animazione proiettile
+            spell.consumeMana(player);
+            target.takeDamage(spell.getDamage());
+            if (projectileSystem != null) {
+                projectileSystem.spawnProjectile(spell, player, ndx, ndy);
+            }
+            return;
         }
-
-        int range = player.getRange();
-        int attackPower = 0;
-
-        // Get attack power based on equipped item
         if (equipped instanceof Bow bow) {
-            attackPower = bow.getDamage();
-        } else if (equipped instanceof Spell spell) {
-            attackPower = spell.getDamage();
-        } else if (equipped instanceof Weapon weapon) {
-            // Sword or other melee weapons
-            attackPower = weapon.getDamage();
+            // Cerca il nemico più vicino nel raggio
+            Entity target = null;
+            int minDist = Integer.MAX_VALUE;
+            for (Entity entity : entityManager.getEntities()) {
+                if (entity instanceof AbstractEnemy) {
+                    int d = calculateDistance(player, entity);
+                    if (d <= bow.getRange() && d < minDist) {
+                        minDist = d;
+                        target = entity;
+                    }
+                }
+            }
+            // Nessun nemico nel raggio: non fare nulla (no mana, no animazione)
+            if (target == null) return;
+            // Mana insufficiente: non fare nulla
+            if (bow.getAmmoCapacity() <= 0) return;
+
+            // Direzione normalizzata verso il bersaglio
+            float dx = target.getX() - player.getX();
+            float dy = target.getY() - player.getY();
+            float len = (float) Math.sqrt(dx * dx + dy * dy);
+            if (len == 0) len = 1;
+            float ndx = dx / len;
+            float ndy = dy / len;
+
+            // Consuma mana, infliggi danno, spawna animazione proiettile
+            bow.decreaseAmmo(1);
+            target.takeDamage(bow.getDamage());
+            if (projectileSystem != null) {
+                projectileSystem.spawnProjectile(bow.createArrow(), player, ndx, ndy);
+            }
+            return;
         }
 
-        // Attack all enemies in range, consuming resources for each hit
+        // ── MELEE / BOW: danno diretto + animazione d'attacco ────────────────
+        player.startAttackAnim();
+        int range       = player.getRange();
+        int attackPower = 0;
+        if (equipped instanceof Weapon w) attackPower = w.getDamage();
+
         for (Entity entity : entityManager.getEntities()) {
             if (entity instanceof AbstractEnemy) {
                 int distance = calculateDistance(player, entity);
-                if (distance <= range) {
-                    // Check if we can attack this enemy
-                    boolean canHit = false;
-
-                    if (equipped instanceof Bow bow) {
-                        if (bow.hasAmmo()) {
-                            canHit = true;
-                        }
-                    } else if (equipped instanceof Spell spell) {
-                        if (player.getMana() >= spell.getManaCost()) {
-                            canHit = true;
-                        }
-                    } else {
-                        // Melee weapons don't consume resources
-                        canHit = true;
-                    }
-
-                    if (canHit) {
-                        // Deal damage
-                        entity.takeDamage(attackPower);
-
-                        // Consume resources for this hit
-                        if (equipped instanceof Bow bow) {
-                            bow.use(player);
-                        } else if (equipped instanceof Spell spell) {
-                            spell.use(player);
-                        }
-                    }
-                }
+                if (distance <= range)
+                    entity.takeDamage(attackPower);
             }
         }
     }

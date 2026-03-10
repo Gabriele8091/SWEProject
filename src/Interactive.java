@@ -1,3 +1,4 @@
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,19 +12,19 @@ interface Interactive {
 /**
  * Base class for all items in the game.
  */
-abstract class Item implements Interactive {
+interface Item extends Interactive {
     /**
      * Use the item on the player.
+     *
      * @param player The player using the item
-     * @return true if the item was successfully used, false otherwise
      */
-    public abstract boolean use(GameCharacter player);
+    public abstract void use(GameCharacter player);
 }
 
 /**
  * A special item that triggers game victory when used.
  */
-final class SpecialItem extends Item {
+final class SpecialItem implements Item {
     @Override
     public void interact(final GameCharacter player) {
         if (player != null) {
@@ -32,12 +33,10 @@ final class SpecialItem extends Item {
     }
 
     @Override
-    public boolean use(final GameCharacter player) {
+    public void use(final GameCharacter player) {
         if (player != null) {
             onGameWon();
-            return true;
         }
-        return false;
     }
 
     private void onGameWon() {
@@ -48,7 +47,7 @@ final class SpecialItem extends Item {
 /**
  * Base class for all potions.
  */
-abstract class Potion extends Item {
+abstract class Potion implements Item {
     private int restoreAmount;
 
     protected Potion(final int restoreAmount) {
@@ -75,12 +74,10 @@ abstract class Potion extends Item {
     protected abstract void restore(GameCharacter player);
 
     @Override
-    public final boolean use(final GameCharacter player) {
+    public final void use(final GameCharacter player) {
         if (player != null) {
             restore(player);
-            return true;
         }
-        return false;
     }
 }
 
@@ -145,20 +142,113 @@ final class ManaPotion extends Potion {
 /**
  * Base class for all spells.
  */
-abstract class Spell extends Item {
-    private final int damage;
-    private final int manaCost;
-    private final int range;
-    private final int speed;
+abstract class Projectile implements Item {
 
-    protected Spell(final int damage, final int manaCost, final int range, final int speed) {
-        if (damage < 0 || manaCost < 0 || range < 0 || speed < 0) {
+    // ── Posizione logica (tile) ──────────────────────────────────────────────
+    private int X, Y;
+
+    public int getX()      { return X; }
+    public void setX(int x){ this.X = x; }
+    public int getY()      { return Y; }
+    public void setY(int y){ this.Y = y; }
+
+    // ── Dati statici (immutabili dopo la creazione) ───────────────────────────
+    protected final int damage;
+    protected final int range;
+    protected final int speed;
+    protected float degree = 0;
+
+    public int   getDamage() { return damage; }
+    public int   getRange()  { return range;  }
+    public int   getSpeed()  { return speed;  }
+    public float getDegree() { return degree; }
+    public void  setDegree(float d) { this.degree = d; }
+
+    // ── Stato di volo (scritto da ProjectileSystem) ───────────────────────────
+    float visualX, visualY;       // posizione corrente in pixel
+    float dirX,    dirY;          // direzione normalizzata
+    float flightSpeed;            // pixel per frame (calcolato da ProjectileSystem)
+    float maxDist;                // distanza massima in pixel
+    float traveledDist;           // distanza percorsa finora
+
+    public float getVisualX() { return visualX; }
+    public float getVisualY() { return visualY; }
+    public void  setVisualX(float v) { this.visualX = v; }
+    public void  setVisualY(float v) { this.visualY = v; }
+
+
+    // ── Sprite (opzionale, usato da sottoclassi) ──────────────────────────────
+    private BufferedImage sprite;
+    public BufferedImage getSprite()               { return sprite; }
+    public void          setSprite(BufferedImage s){ this.sprite = s; }
+
+    Projectile(final int damage, final int range, final int speed) {
+        if (damage < 0 || range < 0 || speed < 0)
+            throw new IllegalArgumentException("Projectile parameters cannot be negative");
+        this.damage = damage;
+        this.range  = range;
+        this.speed  = speed;
+    }
+
+    /** Avanza posizione. Chiamato da ProjectileSystem ogni frame. */
+    void updateFlight() {
+        visualX      += dirX * flightSpeed;
+        visualY      += dirY * flightSpeed;
+        traveledDist += flightSpeed;
+    }
+
+    /** Vero quando il proiettile ha percorso la distanza massima. */
+    boolean isExpired() { return traveledDist >= maxDist; }
+
+    @Override
+    public void use(GameCharacter player) {
+        // Il lancio è gestito esclusivamente da AttackSystem → ProjectileSystem.spawnProjectile()
+    }
+}
+class Arrow extends Projectile {
+
+    public Arrow(int damage, int range, int speed) {
+        super(damage, range, speed);
+    }
+
+    @Override
+    public void interact(final GameCharacter player) {
+        if (player != null) {
+            for(final Item item : player.getInventory().getItems()) {
+                if (item instanceof Bow bow) {
+                    bow.increaseAmmo(1);
+                    return; // Ritorna subito dopo aver aumentato l'ammo
+                }
+            }
+             // Se non troviamo un arco, aggiungiamo la freccia all'inventario (opzionale)
+        }
+    }
+
+    @Override
+    public void use(final GameCharacter player) {
+        // no-op: il lancio è gestito da AttackSystem → ProjectileSystem.spawnProjectile()
+    }
+}
+abstract class Spell extends Projectile{
+    private final int manaCost;
+    protected Spell(final int manaCost,final int damage, final int range, final int speed) {
+        super(damage, range, speed);
+        if ( manaCost < 0 ) {
             throw new IllegalArgumentException("Spell parameters cannot be negative");
         }
-        this.damage = damage;
+
+
         this.manaCost = manaCost;
-        this.range = range;
-        this.speed = speed;
+    }
+    @Override
+    public void interact(final GameCharacter player) {
+        if (player != null) {
+            player.getInventory().addItem(this);
+        }
+    }
+    @Override
+    public void use(final GameCharacter player) {
+        // no-op: gestito da AttackSystem
     }
 
     public final int getDamage() {
@@ -201,32 +291,26 @@ abstract class Spell extends Item {
  * Fireball spell.
  */
 final class Fireball extends Spell {
-    private static final int DAMAGE = 40;
+    private static final int DAMAGE = 35;
     private static final int MANA_COST = 20;
     private static final int RANGE = 5;
-    private static final int SPEED = 3;
+    private static final int SPEED = 1;
 
     public Fireball() {
-        super(DAMAGE, MANA_COST, RANGE, SPEED);
+        super(MANA_COST, DAMAGE, RANGE, SPEED);
     }
 
+    /**
+     * Il lancio vero avviene in AttackSystem.attackFromPlayer() → projectileSystem.spawnSpell().
+     * Questo metodo rimane no-op per evitare doppio consumo di mana.
+     */
     @Override
-    public void interact(final GameCharacter player) {
-        if (player != null) {
-            player.getInventory().addItem(this);
-        }
-    }
-
-    @Override
-    public boolean use(final GameCharacter player) {
-        if (canCast(player)) {
-            consumeMana(player);
-            // Cast fireball logic
-            return true;
-        }
-        return false;
+    public void use(final GameCharacter player) {
+        // no-op: il lancio e il consumo mana sono gestiti da AttackSystem
     }
 }
+
+
 
 /**
  * Storm Strike spell.
@@ -238,31 +322,23 @@ final class StormStrike extends Spell {
     private static final int SPEED = 2;
 
     public StormStrike() {
-        super(DAMAGE, MANA_COST, RANGE, SPEED);
+        super(MANA_COST, DAMAGE, RANGE, SPEED);
     }
 
+    /**
+     * Il lancio vero avviene in AttackSystem.attackFromPlayer() → projectileSystem.spawnSpell().
+     * Questo metodo rimane no-op per evitare doppio consumo di mana.
+     */
     @Override
-    public void interact(final GameCharacter player) {
-        if (player != null) {
-            player.getInventory().addItem(this);
-        }
-    }
-
-    @Override
-    public boolean use(final GameCharacter player) {
-        if (canCast(player)) {
-            consumeMana(player);
-            // Cast storm strike logic
-            return true;
-        }
-        return false;
+    public void use(final GameCharacter player) {
+        // no-op: il lancio e il consumo mana sono gestiti da AttackSystem
     }
 }
 
 /**
  * Base class for all weapons.
  */
-abstract class Weapon extends Item {
+abstract class Weapon implements Item {
     private final int damage;
     private final int range;
     private final int speed;
@@ -309,8 +385,7 @@ final class Sword extends Weapon {
     }
 
     @Override
-    public boolean use(final GameCharacter player) {
-        return true;
+    public void use(final GameCharacter player) {
     }
 }
 
@@ -318,9 +393,9 @@ final class Sword extends Weapon {
  * Bow weapon with ammunition system.
  */
 final class Bow extends Weapon {
-    private static final int DAMAGE = 25;
-    private static final int RANGE = 4;
-    private static final int SPEED = 4;
+    private static final int DAMAGE = 10;
+    private static final int RANGE = 8;
+    private static final int SPEED = 2;
     private static final int DEFAULT_AMMO = 20;
 
     private int ammoCapacity;
@@ -350,6 +425,11 @@ final class Bow extends Weapon {
         return ammoCapacity > 0;
     }
 
+    /** Crea una freccia che eredita damage, range e speed da questo arco. */
+    public Arrow createArrow() {
+        return new Arrow(getDamage(), getRange(), getSpeed());
+    }
+
     @Override
     public void interact(final GameCharacter player) {
         if (player != null) {
@@ -358,13 +438,11 @@ final class Bow extends Weapon {
     }
 
     @Override
-    public boolean use(final GameCharacter player) {
+    public void use(final GameCharacter player) {
         if (player != null && hasAmmo()) {
             decreaseAmmo(1);
             // Bow attack logic
-            return true;
         }
-        return false;
     }
 }
 

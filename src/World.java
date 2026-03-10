@@ -5,14 +5,15 @@ import java.util.List;
 import java.util.Set;
 
 final class World implements updatable, Observer {
-    private final java.util.Map<String, Map> mapsByName; // Mappa nome file -> Map
+    private final java.util.Map<String, Map> mapsByName;
     private final List<Map> maps;
     private final EntityManager entityManager;
     private final CollisionManager collisionManager;
     private final InputHandler inputHandler;
     private final worldObjectManager worldObjectManager;
-    private GamePanel gamePanel; // Riferimento per aggiornare il renderer
-    private final Set<Map> visitedMaps; // Mappe già visitate (non respawnare nemici)
+    private GamePanel gamePanel;
+    private final Set<Map> visitedMaps;
+    private ProjectileSystem projectileSystem; // ← aggiunto
 
     private int currentMapIndex;
     private Map currentMap;
@@ -51,6 +52,11 @@ final class World implements updatable, Observer {
      */
     public void setGamePanel(final GamePanel panel) {
         this.gamePanel = panel;
+    }
+
+    /** Imposta il sistema proiettili — viene aggiornato ogni frame in update(). */
+    public void setProjectileSystem(final ProjectileSystem ps) {
+        this.projectileSystem = ps;
     }
 
     /**
@@ -282,6 +288,9 @@ final class World implements updatable, Observer {
             pendingTargetMap = null;
         }
         entityManager.update();
+        if (projectileSystem != null) {
+            projectileSystem.update();
+        }
     }
 
     @Override

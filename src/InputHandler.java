@@ -1,5 +1,7 @@
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
@@ -9,7 +11,8 @@ final class InputHandler implements KeyListener {
     private final boolean[] keys = new boolean[KEY_ARRAY_SIZE];
     private boolean up, down, left, right, run;
 
-    // Attacco: continuo (si può tenere premuto, gestito con cooldown in Entity)
+    // Attacco: tasto sinistro del mouse
+    private boolean mouseAttack;
     private boolean attack;
 
     // Azioni one-shot (si attivano solo una volta per pressione)
@@ -30,8 +33,8 @@ final class InputHandler implements KeyListener {
         right = keys[KeyEvent.VK_D];
         run = keys[KeyEvent.VK_SHIFT];
 
-        // Attacco: continuo (il cooldown è gestito in Entity.canAttack())
-        attack = keys[KeyEvent.VK_X];
+        // Attacco: tasto sinistro del mouse (il cooldown è gestito in Entity.canAttack())
+        attack = mouseAttack;
 
         // Azioni one-shot: si attivano solo se il tasto è premuto E non è già stato consumato
         swapPressed = keys[KeyEvent.VK_RIGHT] && !swapConsumed;
@@ -144,5 +147,26 @@ final class InputHandler implements KeyListener {
             keys[e.getKeyCode()] = false;
         }
 
+    }
+
+    /**
+     * Crea un MouseAdapter da registrare sul GamePanel per gestire il click sinistro come attacco.
+     */
+    public MouseAdapter createMouseAdapter() {
+        return new MouseAdapter() {
+            @Override
+            public void mousePressed(final MouseEvent e) {
+                if (SwingUtilities.isLeftMouseButton(e)) {
+                    mouseAttack = true;
+                }
+            }
+
+            @Override
+            public void mouseReleased(final MouseEvent e) {
+                if (SwingUtilities.isLeftMouseButton(e)) {
+                    mouseAttack = false;
+                }
+            }
+        };
     }
 }
