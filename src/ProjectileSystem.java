@@ -53,8 +53,8 @@ class ProjectileSystem implements updatable {
             if (collisionManager.checkCollision(tileX, tileY) || p.isExpired()) {
                 it.remove();
                 if (projectileAnimSystem != null) projectileAnimSystem.remove(p);
-            }
         }
+    }
     }
 
     /** Restituisce snapshot thread-safe per il rendering. */
