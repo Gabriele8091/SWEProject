@@ -2,7 +2,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 /**
  * Main class - Entry point for the game.
@@ -166,13 +165,15 @@ public class Main {
         world.registerMap("castle_lvl2.tmj", map5);
 
         // 12. Create game panel with Tiled renderer
-        final GamePanel gamePanel = new GamePanel(entityManager, world, projectileSystem);
+        final UIManager uiManager = new UIManager(entityManager);
+        final GamePanel gamePanel = new GamePanel(entityManager, world, projectileSystem, uiManager);
         gamePanel.setMapRenderer(renderer1);  // Set initial renderer// Collega sistema proiettili al rendering
         world.setGamePanel(gamePanel);        // Set reference for map changes
         world.setProjectileSystem(projectileSystem); // Aggiorna proiettili ogni frame
         gamePanel.addKeyListener(inputHandler);
         gamePanel.addMouseListener(inputHandler.createMouseAdapter());
         gameLoop.setGamePanel(gamePanel);
+        inputHandler.setGamePanel(gamePanel);
 
         // 13. Create fullscreen window
         final JFrame frame = new JFrame(GAME_TITLE);
@@ -190,7 +191,7 @@ public class Main {
         gameLoop.start();
 
         System.out.println("=== GIOCO AVVIATO CON MAPPE TILED (FULLSCREEN) ===");
-        System.out.println("Controls: WASD=Move, X=Attack, E=Interact, F=Use, →=Swap, F11=Fullscreen, ESC=Exit");
+        System.out.println("Controls: WASD=Move, X=Attack, E=Interact, F=Use, →=Swap, F11=Fullscreen, ESC=Pause");
     }
 
     /**

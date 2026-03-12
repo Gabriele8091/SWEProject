@@ -19,11 +19,19 @@ final class InputHandler implements KeyListener {
     private boolean swapPressed, interactPressed, usePressed;
     private boolean swapConsumed, interactConsumed, useConsumed;
 
+    // Toggle info overlay (one-shot)
+    private boolean infoConsumed;
+
     private JFrame gameFrame;
+    private GamePanel gamePanel;
     private boolean isFullscreen = true;
 
     public void setGameFrame(final JFrame frame) {
         this.gameFrame = frame;
+    }
+
+    public void setGamePanel(final GamePanel panel) {
+        this.gamePanel = panel;
     }
 
     public void update() {
@@ -50,6 +58,15 @@ final class InputHandler implements KeyListener {
         if (!keys[KeyEvent.VK_RIGHT]) swapConsumed = false;
         if (!keys[KeyEvent.VK_E]) interactConsumed = false;
         if (!keys[KeyEvent.VK_F]) useConsumed = false;
+
+        // Toggle info overlay (I premuto e non ancora consumato)
+        if (keys[KeyEvent.VK_I] && !infoConsumed) {
+            infoConsumed = true;
+            if (gamePanel != null) {
+                gamePanel.toggleShowControls();
+            }
+        }
+        if (!keys[KeyEvent.VK_I]) infoConsumed = false;
     }
 
     // Getters per permettere al GameCharacter di leggere lo stato degli input
@@ -127,7 +144,21 @@ final class InputHandler implements KeyListener {
     public void keyPressed(final KeyEvent e) {
         // ESC per uscire dal gioco
         if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
-            System.exit(0);
+            if (gamePanel != null) {
+                final State currentState = gamePanel.getGameState();
+                if (currentState == State.PLAYING) {
+                    gamePanel.setGameState(State.PAUSED);
+                    System.out.println("[INPUT] Gioco in pausa");
+                } else if (currentState == State.PAUSED) {
+                    gamePanel.setGameState(State.PLAYING);
+                    System.out.println("[INPUT] Gioco ripreso");
+                } else {
+                    System.exit(0);
+                }
+            } else {
+                System.exit(0);
+            }
+            return;
         }
 
         // F11 per toggle fullscreen
@@ -156,14 +187,14 @@ final class InputHandler implements KeyListener {
         return new MouseAdapter() {
             @Override
             public void mousePressed(final MouseEvent e) {
-                if (SwingUtilities.isLeftMouseButton(e)) {
+                if (SwingUtilities.isRightMouseButton(e)) {
                     mouseAttack = true;
                 }
             }
 
             @Override
             public void mouseReleased(final MouseEvent e) {
-                if (SwingUtilities.isLeftMouseButton(e)) {
+                if (SwingUtilities.isRightMouseButton(e)) {
                     mouseAttack = false;
                 }
             }

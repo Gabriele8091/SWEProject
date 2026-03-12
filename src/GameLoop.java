@@ -64,8 +64,10 @@ final class GameLoop implements Runnable {
             // Update input
             inputHandler.update();
 
-            // Update game logic
-            updateGame();
+            // Update game logic solo se si sta giocando
+            if (gamePanel != null && gamePanel.getGameState() == State.PLAYING) {
+                updateGame();
+            }
 
             // Render the game
             renderGame();
