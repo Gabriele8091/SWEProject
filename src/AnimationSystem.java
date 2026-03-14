@@ -53,15 +53,22 @@ class movmentAnimationSystem implements AnimationSystem {
 
     @Override
     public void animate(Entity entity) {
-        BufferedImage[] sprites = switch (entity) {
-            case GameCharacter _ -> playerSprites;
-            case Bat _           -> batSprites;
-            case Zombie _        -> zombieSprites;
-            case Knight _        -> knightSprites;
-            case Skeleton _      -> skeletonSprites;
-            case Boss _          -> bossSprites;
-            default              -> null;
-        };
+        BufferedImage[] sprites;
+            if (entity instanceof GameCharacter) {
+                sprites = playerSprites;
+            } else if (entity instanceof Bat) {
+                sprites = batSprites;
+            } else if (entity instanceof Zombie) {
+                sprites = zombieSprites;
+            } else if (entity instanceof Knight) {
+                sprites = knightSprites;
+            } else if (entity instanceof Skeleton) {
+                sprites = skeletonSprites;
+            } else if (entity instanceof Boss) {
+                sprites = bossSprites;
+            } else {
+                sprites = null;
+            }
         if (sprites == null) return;
 
         if (entity.dirX == 0 && entity.dirY == 0) { entity.setCurrentSprite(sprites[0]); return; }
@@ -176,11 +183,14 @@ class ProjectileAnimationSystem {
     public BufferedImage getSprite(Projectile p) {
         if (p instanceof Arrow) return rotateArrow(p.dirX, p.dirY);
 
-        BufferedImage[] frames = switch (p) {
-            case Fireball _    -> fireballFrames;
-            case StormStrike _ -> stormStrikeFrames;
-            default            -> defaultFrames;
-        };
+        BufferedImage[] frames;
+        if (p instanceof Fireball) {
+            frames = fireballFrames;
+        } else if (p instanceof StormStrike) {
+            frames = stormStrikeFrames;
+        } else {
+            frames = defaultFrames;
+        }
 
         long now  = System.currentTimeMillis();
         int  frame = frameMap.getOrDefault(p, 0);
@@ -241,15 +251,22 @@ class AttackAnimationSystem implements AnimationSystem {
 
     @Override
     public void animate(Entity entity) {
-        BufferedImage[] sprites = switch (entity) {
-            case GameCharacter _ -> playerSprites;
-            case Bat _           -> batSprites;
-            case Zombie _        -> zombieSprites;
-            case Knight _        -> knightSprites;
-            case Skeleton _      -> skeletonSprites;
-            case Boss _          -> bossSprites;
-            default              -> null;
-        };
+        BufferedImage[] sprites;
+        if (entity instanceof GameCharacter) {
+            sprites = playerSprites;
+        } else if (entity instanceof Bat) {
+            sprites = batSprites;
+        } else if (entity instanceof Zombie) {
+            sprites = zombieSprites;
+        } else if (entity instanceof Knight) {
+            sprites = knightSprites;
+        } else if (entity instanceof Skeleton) {
+            sprites = skeletonSprites;
+        } else if (entity instanceof Boss) {
+            sprites = bossSprites;
+        } else {
+            sprites = null;
+        }
         if (sprites == null) return;
 
         long now = System.currentTimeMillis();
