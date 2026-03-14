@@ -14,7 +14,7 @@ final class UIManager {
 
     private final EntityManager entityManager;
 
-    private BufferedImage menuBackground, playButton, exitButton;
+    private BufferedImage menuBackground, playButton, exitButton,gameOverBackground,victoryBackground;
 
     private final java.util.Map<Character, BufferedImage> greenLetters = new java.util.HashMap<>();
     private final java.util.Map<Character, BufferedImage> blueLetters  = new java.util.HashMap<>();
@@ -32,7 +32,7 @@ final class UIManager {
     public boolean isShowControls()      { return showControls; }
 
     public boolean handleClick(int bufX, int bufY) {
-        if (gameState != State.MENU && gameState != State.PAUSED) return false;
+        if (gameState != State.MENU && gameState != State.PAUSED&& gameState != State.GAME_OVER&& gameState != State.WON) return false;
         if (playButton != null) {
             int w = playButton.getWidth(), h = playButton.getHeight();
             int x = (GAME_WIDTH - w) / 2, y = GAME_HEIGHT / 4 - h / 2;
@@ -53,10 +53,14 @@ final class UIManager {
     }
 
     public void renderGameOver(Graphics2D g) {
-        g.setColor(Color.RED);
-        g.setFont(new Font("Arial", Font.BOLD, 48));
-        String text = "GAME OVER";
-        g.drawString(text, (GAME_WIDTH - g.getFontMetrics().stringWidth(text)) / 2, GAME_HEIGHT / 2);
+        if (gameOverBackground != null) g.drawImage(gameOverBackground, 0, 0, GAME_WIDTH, GAME_HEIGHT, null);
+        else { g.setColor(Color.DARK_GRAY); g.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT); }
+        drawExitButtons(g);
+    }
+    public void renderVictory(Graphics2D g) {
+        if (victoryBackground != null) g.drawImage(victoryBackground, 0, 0, GAME_WIDTH, GAME_HEIGHT, null);
+        else { g.setColor(Color.DARK_GRAY); g.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT); }
+        drawExitButtons(g);
     }
 
     public void renderPauseOverlay(Graphics2D g) {
@@ -164,8 +168,18 @@ final class UIManager {
         }
     }
 
+    private void drawExitButtons(Graphics2D g) {
+        if (exitButton != null) {
+            int w = exitButton.getWidth(), h = exitButton.getHeight();
+            int x = (GAME_WIDTH - w) / 2, y = (GAME_HEIGHT * 3) / 4 - h / 2;
+            g.drawImage(exitButton, x, y, w, h, null);
+        }
+    }
+
     private void loadMenuAssets() {
-        try { menuBackground = ImageIO.read(new File("pngs/menu.png")); }
+        try { menuBackground = ImageIO.read(new File("pngs/menu.png"));
+        gameOverBackground=ImageIO.read(new File("pngs/game_over.png"));
+        victoryBackground=ImageIO.read(new File("pngs/victory.png"));}
         catch (IOException e) { System.err.println("[UIManager] menu.png: " + e.getMessage()); }
         try {
             BufferedImage sheet = ImageIO.read(new File("pngs/buttons.png"));

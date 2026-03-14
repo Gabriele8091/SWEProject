@@ -22,6 +22,11 @@ final class World implements updatable, Observer {
     private String previousMapName;
     private List<TriggerZone> triggerZones = new ArrayList<>();
 
+
+    public GamePanel getGamePanel() {
+        return gamePanel;
+    }
+
     World(List<Map> maps, CollisionManager collisionManager,
           EntityManager entityManager, InputHandler inputHandler,
           worldObjectManager worldObjectManager) {
@@ -32,6 +37,7 @@ final class World implements updatable, Observer {
         this.inputHandler      = inputHandler;
         this.maps              = maps;
         this.currentMap        = maps.get(0);
+
         initializeCurrentMap();
     }
 
@@ -150,5 +156,12 @@ final class World implements updatable, Observer {
                 pendingMapSwitch = true;
             }
         }
+    }
+    public Chest addSinleItemChest(int x, int y, Item item) {
+        Chest chest = new Chest(item);
+        chest.setPosition(x, y);
+        worldObjectManager.addWorldObject(chest);
+        collisionManager.updateWorldObjects(worldObjectManager.getWorldObjects());
+        return chest;
     }
 }

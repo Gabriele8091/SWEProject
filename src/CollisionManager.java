@@ -19,7 +19,10 @@ final class CollisionManager {
 
     public void updateWorldObjects(List<WorldObject> worldObjects) {
         this.worldObjects.clear();
-        if (worldObjects != null) this.worldObjects.addAll(worldObjects);
+        if (worldObjects != null) {this.worldObjects.addAll(worldObjects);
+        for (WorldObject worldObject : worldObjects) {
+            addSolidTile(worldObject.getX(), worldObject.getY());}
+        }
     }
 
     public void setSolidTiles(List<int[]> tilePositions) {
@@ -28,6 +31,8 @@ final class CollisionManager {
             for (int[] pos : tilePositions)
                 if (pos != null && pos.length >= 2) solidTiles.add(encode(pos[0], pos[1]));
     }
+
+    public void addSolidTile(int x, int y) { solidTiles.add(encode(x, y)); }
 
     public void updateMapDimensions(int width, int height) { mapWidth = width; mapHeight = height; }
 

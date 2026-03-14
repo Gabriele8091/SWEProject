@@ -27,6 +27,7 @@ public class Main {
         final CollisionManager collisionManager  = new CollisionManager(
                 new ArrayList<>(), tiledMap1.getMapWidthInTiles(), tiledMap1.getMapHeightInTiles(), new ArrayList<>());
         final InputHandler inputHandler          = new InputHandler();
+
         final EntityManager entityManager        = new EntityManager(collisionManager, null, null, null);
 
         final AttackSystem       attackSystem       = new AttackSystem(entityManager);
@@ -86,6 +87,9 @@ public class Main {
         gamePanel.addMouseListener(inputHandler.createMouseAdapter());
         gameLoop.setGamePanel(gamePanel);
         inputHandler.setGamePanel(gamePanel);
+
+        WordlHooks wordlHooks = new WordlHooks(world, gamePanel);
+        entityManager.setWorldHooks(wordlHooks);
 
         final JFrame frame = new JFrame(GAME_TITLE);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

@@ -42,6 +42,7 @@ abstract class Entity extends Observable implements updatable {
     private AttackSystem attackSystem;
     private MovementSystem movementSystem;
 
+
     private boolean isStunned = false;
     private int stunDuration = 2000;
 
@@ -244,19 +245,22 @@ class Knight extends AbstractEnemy {
 }
 
 class Boss extends AbstractEnemy {
+    WordlHooks worldHooks;
     Boss(int x, int y, AttackSystem as, MovementSystem ms) {
         super(x, y, 1, 500, 5, as, ms);
+
         setAttackPower(50);
     }
+    void addWorldHooks(WordlHooks wh) { worldHooks = wh; }
 
-    public void despawn() { /* drop loot */ }
+    public void despawn() { worldHooks.addSingleItemChest(getX(),getY(),new SpecialItem()); }
 
     @Override public void attack() { getAttackSystem().attack(this); registerAttack(); }
 }
 
 class GameCharacter extends Entity {
     private static final int DEFAULT_SPEED      = 2;
-    private static final int DEFAULT_HEALTH     = 1000;
+    private static final int DEFAULT_HEALTH     = 50;
     private static final int DEFAULT_MANA       = 1000;
     private static final int DEFAULT_RANGE      = 2;
     private static final int DEFAULT_RESISTANCE = 100;
@@ -266,10 +270,11 @@ class GameCharacter extends Entity {
     private final Inventory inventory = new Inventory();
     private int resistance = DEFAULT_RESISTANCE;
     private boolean canRun = true;
+    private WordlHooks worldHooks;
 
     GameCharacter(int x, int y, InputHandler inputHandler,
                   MovementSystem movementSystem, AttackSystem attackSystem,
-                  InteractionSystem interactionSystem) {
+                  InteractionSystem interactionSystem,WordlHooks wh) {
         this.interactionSystem = interactionSystem;
         this.inputHandler = inputHandler;
         setMovementSystem(movementSystem);
@@ -280,7 +285,10 @@ class GameCharacter extends Entity {
         setMana(DEFAULT_MANA);
         setRange(DEFAULT_RANGE);
         setAttackPower(0);
+        worldHooks = wh;
     }
+    public void setWorldHooks(WordlHooks wh) { this.worldHooks = wh; }
+    public void setVictory() { if (worldHooks != null) worldHooks.setGameState(State.WON); }
 
     public void reduceMana(int amount) {
         if (amount > 0) setMana(Math.max(0, getMana() - amount));
@@ -313,7 +321,7 @@ class GameCharacter extends Entity {
         if (inputHandler.isAttack() && canAttack()) { attack(); registerAttack(); }
         if (inputHandler.isSwap())     inventory.switchEquippedItem();
         if (inputHandler.isInteract()) interactionSystem.interactWithWorldObject(this);
-        if (inputHandler.isUse() && inventory.getCurrentlyEquipped() instanceof Potion)
+        if (inputHandler.isUse() && (inventory.getCurrentlyEquipped() instanceof Potion ||inventory.getCurrentlyEquipped() instanceof SpecialItem))
             inventory.useEquippedItem(this);
 
         if (inputHandler.isRun()) {
@@ -354,6 +362,14 @@ class EntityManager implements Observer, updatable {
     private MovementSystem movementSystem;
     private InteractionSystem interactionSystem;
 
+    public void setWorldHooks(WordlHooks worldHooks) {
+        this.worldHooks = worldHooks;
+        if (gameCharacter != null) gameCharacter.setWorldHooks(worldHooks);
+        for (Entity e : entities) if (e instanceof Boss b) b.addWorldHooks(worldHooks);
+    }
+
+    private WordlHooks worldHooks;
+
     public EntityManager(CollisionManager collisionManager, AttackSystem attackSystem,
                          MovementSystem movementSystem, InteractionSystem interactionSystem) {
         this.collisionManager  = collisionManager;
@@ -386,8 +402,15 @@ class EntityManager implements Observer, updatable {
 
             for (int[] pt : enemySpawns.get(i)) {
                 Entity e = (Entity) EnemyFactory.createEnemy(type, pt[0], pt[1], attackSystem, movementSystem);
+                if(e instanceof Boss b) {
+                    b.addWorldHooks(worldHooks);
+                    entities.add(b);
+                    b.addObserver(this);
+
+                }
                 entities.add(e);
                 e.addObserver(this);
+
             }
         }
     }
@@ -403,7 +426,7 @@ class EntityManager implements Observer, updatable {
 
     public void addGameCharacter(int x, int y, InputHandler inputHandler) {
         if (gameCharacter != null) throw new IllegalStateException("GameCharacter already exists");
-        GameCharacter gc = new GameCharacter(x, y, inputHandler, movementSystem, attackSystem, interactionSystem);
+        GameCharacter gc = new GameCharacter(x, y, inputHandler, movementSystem, attackSystem, interactionSystem,worldHooks);
         gameCharacter = gc;
         entities.add(gc);
         gc.addObserver(this);
@@ -431,7 +454,7 @@ class EntityManager implements Observer, updatable {
     private void removeBoss(Boss b)      { b.despawn(); removeEnemy(b); }
     private void removeGameCharacter(GameCharacter gc) {
         entities.remove(gc); gc.removeObserver(this); gameCharacter = null;
-        System.exit(0);
+        worldHooks.setGameState(State.GAME_OVER);
     }
 
     public List<Entity> getEntities()       { return new ArrayList<>(entities); }

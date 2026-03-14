@@ -12,7 +12,7 @@ interface Item extends Interactive {
 
 final class SpecialItem implements Item {
     @Override public void interact(GameCharacter player) { if (player != null) player.getInventory().addItem(this); }
-    @Override public void use(GameCharacter player)      { /* victory logic */ }
+    @Override public void use(GameCharacter player)      { player.setVictory(); }
 }
 
 abstract class Potion implements Item {
@@ -160,7 +160,7 @@ final class Bow extends Weapon {
     private static final int DEFAULT_AMMO = 20;
     private int ammoCapacity = DEFAULT_AMMO;
 
-    Bow() { super(10, 8, 2); }
+    Bow() { super(10000, 8, 2); }
 
     public int  getAmmoCapacity()         { return ammoCapacity; }
     public void increaseAmmo(int amount)  { if (amount > 0) ammoCapacity += amount; }

@@ -1,10 +1,13 @@
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
 
-enum State { MENU, PLAYING, PAUSED, GAME_OVER }
+enum State { MENU, PLAYING, PAUSED, GAME_OVER,WON }
 
 final class GamePanel extends JPanel {
     private static final int TILE_SIZE   = 16;
@@ -23,16 +26,20 @@ final class GamePanel extends JPanel {
     private final UIManager        uiManager;
     private TiledMapRenderer       mapRenderer;
     private final BufferedImage    gameBuffer;
+    private Chest bossLoot=null;
+    public void setBossLoot(Chest bossLoot) {this.bossLoot=bossLoot;}
 
     private final AnimationSystem          animationSystem  = new movmentAnimationSystem();
     private final AttackAnimationSystem    attackAnimSystem = new AttackAnimationSystem();
     private final ProjectileAnimationSystem projectileAnimSystem = new ProjectileAnimationSystem();
+    private BufferedImage bossLootSprite;
 
     GamePanel(EntityManager entityManager, World world, ProjectileSystem projectileSystem, UIManager uiManager) {
         this.entityManager    = entityManager;
         this.projectileSystem = projectileSystem;
         this.uiManager        = uiManager;
         this.gameBuffer       = new BufferedImage(GAME_WIDTH, GAME_HEIGHT, BufferedImage.TYPE_INT_ARGB);
+        try { bossLootSprite = ImageIO.read(new File("pngs/BossLoot.png")); } catch (IOException ignored) {}
         projectileSystem.setProjectileAnimationSystem(projectileAnimSystem);
         setBackground(Color.BLACK);
         setFocusable(true);
@@ -65,10 +72,21 @@ final class GamePanel extends JPanel {
         switch (uiManager.getGameState()) {
             case MENU      -> uiManager.renderMenu(bufG);
             case GAME_OVER -> uiManager.renderGameOver(bufG);
-            case PAUSED    -> { renderGameWorld(bufG); uiManager.renderPauseOverlay(bufG); }
+            case WON       -> uiManager.renderVictory(bufG);
+            case PAUSED    -> {
+	            try {
+		            renderGameWorld(bufG);
+	            } catch (IOException e) {
+		            throw new RuntimeException(e);
+	            }
+	            uiManager.renderPauseOverlay(bufG); }
             default        -> {
-                renderGameWorld(bufG);
-                uiManager.renderHUD(bufG);
+	            try {
+		            renderGameWorld(bufG);
+	            } catch (IOException e) {
+		            throw new RuntimeException(e);
+	            }
+	            uiManager.renderHUD(bufG);
                 if (uiManager.isShowControls()) uiManager.renderControlsOverlay(bufG);
             }
         }
@@ -84,7 +102,7 @@ final class GamePanel extends JPanel {
         screenG.drawImage(gameBuffer, ox, oy, sw, sh, null);
     }
 
-    private void renderGameWorld(Graphics2D g) {
+    private void renderGameWorld(Graphics2D g) throws IOException {
         if (mapRenderer != null) {
             mapRenderer.renderBackgroundLayers(g);
             renderEntities(g);
@@ -93,6 +111,21 @@ final class GamePanel extends JPanel {
             renderEntities(g);
         }
         renderProjectiles(g);
+        if (bossLoot != null) renderBossLoot(g);
+    }
+
+    private void renderBossLoot(Graphics2D g) {
+        if (bossLoot == null) return;
+        int x = bossLoot.getX() * TILE_SIZE;
+        int y = bossLoot.getY() * TILE_SIZE;
+        if (bossLootSprite != null) {
+            g.drawImage(bossLootSprite,
+                    x - (bossLootSprite.getWidth()  - TILE_SIZE) / 2,
+                    y - (bossLootSprite.getHeight() - TILE_SIZE) / 2, null);
+        } else {
+            g.setColor(Color.YELLOW);
+            g.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        }
     }
 
     private void renderEntities(Graphics2D g) {
