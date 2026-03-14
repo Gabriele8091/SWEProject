@@ -31,10 +31,13 @@ class ProjectileSystem implements updatable {
         projectile.flightSpeed  = projectile.getSpeed() * 2.5f;
         projectile.maxDist      = projectile.getRange() * TILE_SIZE;
         projectile.traveledDist = 0;
+        projectile.caster = caster;
 
-        // Posizione di partenza: 1 tile avanti nella direzione di tiro
-        projectile.visualX = caster.getVisualX() + TILE_SIZE / 2f + ndx * TILE_SIZE;
-        projectile.visualY = caster.getVisualY() + TILE_SIZE / 2f + ndy * TILE_SIZE;
+        // Posizione di partenza: centro cella logica del caster, un tile avanti nella direzione di tiro
+        float startX = (caster.getX() + 0.5f + ndx) * TILE_SIZE;
+        float startY = (caster.getY() + 0.5f + ndy) * TILE_SIZE;
+        projectile.visualX = startX;
+        projectile.visualY = startY;
 
         activeProjectiles.add(projectile);
         System.out.println("[ProjectileSystem] Lanciato: " + projectile.getClass().getSimpleName()
@@ -50,7 +53,7 @@ class ProjectileSystem implements updatable {
 
             int tileX = (int) (p.visualX / TILE_SIZE);
             int tileY = (int) (p.visualY / TILE_SIZE);
-            if (collisionManager.checkCollision(tileX, tileY) || p.isExpired()) {
+            if (collisionManager.checkCollision(tileX, tileY) || p.isExpired()||collisionManager.checkEntityHit(p.visualX, p.visualY, 16, p.caster)) {
                 it.remove();
                 if (projectileAnimSystem != null) projectileAnimSystem.remove(p);
         }

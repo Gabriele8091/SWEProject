@@ -45,15 +45,15 @@ final class CollisionManager {
 
     /** Controlla se la posizione pixel (px, py) di un proiettile colpisce un'entità
      *  entro tolerance pixel dal suo centro. Esclude l'entità caster. */
-    public Entity checkEntityHit(float px, float py, float tolerance, Entity exclude) {
+    public boolean checkEntityHit(float px, float py, float tolerance, Entity exclude) {
         final int TILE = 16;
         for (Entity e : entities) {
             if (e == exclude || e.isDead()) continue;
             float dx = px - (e.getX() * TILE + TILE / 2f);
             float dy = py - (e.getY() * TILE + TILE / 2f);
-            if (dx * dx + dy * dy <= tolerance * tolerance) return e;
+            if (dx * dx + dy * dy <= tolerance * tolerance) return true;
         }
-        return null;
+        return false;
     }
 
     public void updateEntities(List<Entity> entities) {
