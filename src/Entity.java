@@ -47,7 +47,7 @@ abstract class Entity extends Observable implements updatable {
     private int stunDuration = 2000;
 
     protected int dirX, dirY;
-    private int lastDirX = 0, lastDirY = 1;
+    private int lastDirX = 0, lastDirY = 0;
 
     private long lastMoveTime = 0;
     private int  moveDelay = BASE_MOVE_DELAY;
