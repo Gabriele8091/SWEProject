@@ -18,24 +18,21 @@ class EntityManagerTest {
     @BeforeEach
     void setUp() {
         collisionManager   = mock(CollisionManager.class);
-        attackSystem       = mock(AttackSystem.class);
-        movementSystem     = mock(MovementSystem.class);
-        interactionSystem  = mock(InteractionSystem.class);
         inputHandler       = mock(InputHandler.class);
-        entityManager      = new EntityManager(collisionManager, attackSystem, movementSystem, interactionSystem);
+        interactionSystem  = new InteractionSystem(null);
+        entityManager      = new EntityManager(collisionManager, interactionSystem);
+        attackSystem       = new AttackSystem(entityManager);
+        movementSystem     = new MovementSystem(collisionManager, entityManager);
     }
 
     @Test
     void clearEntities() {
-        entityManager.addGameCharacter(1, 1, inputHandler);
-        DummyEntity e = new DummyEntity();
-        e.addObserver(entityManager);
-        entityManager.getEntities().add(e); // nota: getEntities restituisce copia, quindi aggiungiamo via reflection? -> invece usiamo spawns per inserire.
+        entityManager.addGameCharacter(1, 1, inputHandler, attackSystem, movementSystem);
         List<int[][]> spawns = new ArrayList<>();
-        spawns.add(new int[][]{ {2,2} });
+        spawns.add(new int[][]{{2, 2}});
         List<String> types = new ArrayList<>();
         types.add("Zombie");
-        entityManager.spawns(spawns, null, types);
+        entityManager.spawns(spawns, null, types, attackSystem, movementSystem);
 
         entityManager.clearEntities();
 
@@ -44,14 +41,14 @@ class EntityManagerTest {
 
     @Test
     void spawnsAddsEnemies() {
-        entityManager.addGameCharacter(0, 0, inputHandler);
+        entityManager.addGameCharacter(0, 0, inputHandler, attackSystem, movementSystem);
 
         List<int[][]> spawns = new ArrayList<>();
-        spawns.add(new int[][]{ {1,1}, {2,2} });
+        spawns.add(new int[][]{{1, 1}, {2, 2}});
         List<String> types = new ArrayList<>();
         types.add("Zombie");
 
-        entityManager.spawns(spawns, null, types);
+        entityManager.spawns(spawns, null, types, attackSystem, movementSystem);
 
         long zombies = entityManager.getEntities().stream().filter(e -> e instanceof Zombie).count();
         assertEquals(2, zombies, "Devono essere spawnati due zombie");
@@ -59,34 +56,22 @@ class EntityManagerTest {
 
     @Test
     void addGameCharacterThrowsIfAlreadyPresent() {
-        entityManager.addGameCharacter(0, 0, inputHandler);
-        assertThrows(IllegalStateException.class, () -> entityManager.addGameCharacter(1, 1, inputHandler));
+        entityManager.addGameCharacter(0, 0, inputHandler, attackSystem, movementSystem);
+        assertThrows(IllegalStateException.class,
+                () -> entityManager.addGameCharacter(1, 1, inputHandler, attackSystem, movementSystem));
     }
 
     @Test
-    void updatePropagatesToEntitiesAndCollision() {
-        DummyEntity dummy = new DummyEntity();
-        dummy.setHealth(100);
+    void updatePropagatesToCollisionManager() {
+        entityManager.addGameCharacter(0, 0, inputHandler, attackSystem, movementSystem);
         List<int[][]> spawns = new ArrayList<>();
-        spawns.add(new int[][]{ {3,3} });
+        spawns.add(new int[][]{{3, 3}});
         List<String> types = new ArrayList<>();
         types.add("Zombie");
-
-        entityManager.addGameCharacter(0,0,inputHandler);
-        entityManager.spawns(spawns,null,types);
-
-        // Inseriamo anche il dummy nella lista tramite updateEntities del CollisionManager
-        // (collisionManager.updateEntities viene chiamato da EntityManager.update)
-        entityManager.getEntities().add(dummy); // nota: getEntities restituisce copia; per il test ci accontentiamo di verificare la chiamata a collisionManager
+        entityManager.spawns(spawns, null, types, attackSystem, movementSystem);
 
         entityManager.update();
 
         verify(collisionManager, times(1)).updateEntities(anyList());
-    }
-
-    private static class DummyEntity extends Entity {
-        private boolean updated = false;
-        @Override public void update() { updated = true; }
-        @Override public void attack() {}
     }
 }

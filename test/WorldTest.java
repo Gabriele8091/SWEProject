@@ -14,21 +14,24 @@ class WorldSystemTest {
     private worldObjectManager mockObjManager;
     private GameCharacter mockPlayer;
     private List<Map> fakeMaps;
+    private AttackSystem attackSystem;
+    private MovementSystem movementSystem;
 
     @BeforeEach
     void setUp() {
-        // Mock delle dipendenze
-        mockEntityManager = mock(EntityManager.class);
+        mockEntityManager    = mock(EntityManager.class);
         mockCollisionManager = mock(CollisionManager.class);
-        mockObjManager = mock(worldObjectManager.class);
-        mockPlayer = mock(GameCharacter.class);
+        mockObjManager       = mock(worldObjectManager.class);
+        mockPlayer           = mock(GameCharacter.class);
+        when(mockObjManager.getWorldObjects()).thenReturn(new ArrayList<>());
 
-        // Creiamo delle mappe finte (mock)
+        attackSystem   = new AttackSystem(mockEntityManager);
+        movementSystem = new MovementSystem(mockCollisionManager, mockEntityManager);
+
         fakeMaps = new ArrayList<>();
         Map map1 = mock(Map.class);
         Map map2 = mock(Map.class);
 
-        // Stub delle mappe per evitare NullPointer in initializeCurrentMap
         when(map1.getEnemySpawns()).thenReturn(new ArrayList<>());
         when(map1.getEnemies()).thenReturn(new ArrayList<>());
         when(map1.getEnemyTypes()).thenReturn(new ArrayList<>());
@@ -52,89 +55,58 @@ class WorldSystemTest {
         fakeMaps.add(map1);
         fakeMaps.add(map2);
 
-        // Setup dell'EntityManager per restituire il player
         when(mockEntityManager.getGameCharacter()).thenReturn(mockPlayer);
-        // Per il cambio mappa, spesso controlliamo se i nemici sono morti
-        // Simuliamo che ci sia solo 1 entità (il player)
         List<Entity> entities = new ArrayList<>();
         entities.add(mockPlayer);
         when(mockEntityManager.getEntities()).thenReturn(entities);
 
-        world = new World(fakeMaps, mockCollisionManager, mockEntityManager, mock(InputHandler.class), mockObjManager);
+        world = new World(fakeMaps, mockCollisionManager, mockEntityManager, mock(InputHandler.class), attackSystem, mockObjManager, movementSystem);
+        world.registerMap("Map1", map1);
+        world.registerMap("Map2", map2);
     }
 
     @Test
     void testTriggerZoneDetection() {
-        // Arrange: creiamo una zona che porta alla "Mappa2"
         TriggerZone zone = new TriggerZone(10, 10, "Map2");
-
-        // Posizioniamo il player dentro la zona
         when(mockPlayer.getX()).thenReturn(10);
         when(mockPlayer.getY()).thenReturn(10);
-
-        // Act
-        boolean inZone = zone.isPlayerInZone(mockPlayer);
-
-        // Assert
-        assertTrue(inZone, "Il player dovrebbe essere rilevato nella zona");
+        assertTrue(zone.isPlayerInZone(mockPlayer), "Il player dovrebbe essere rilevato nella zona");
     }
 
     @Test
     void testWorldPreparesMapSwitchOnNotification() {
-        // Arrange: Una TriggerZone con una mappa target
-        TriggerZone zone = new TriggerZone(5, 5, "Castle");
-
-        // Act: Simuliamo che la zona notifichi il World (che è l'Observer)
+        TriggerZone zone = new TriggerZone(5, 5, "Map2");
         world.update(zone);
-
-        // Assert: Verifichiamo che il flag pendingMapSwitch sia diventato true
-        // Poiché il campo è privato, verifichiamo l'effetto chiamando update() del World
-        // Se update() prova a cambiare mappa, significa che il trigger ha funzionato.
-
-        // Nota: Nel tuo codice World.update() gestisce il cambio mappa.
-        // Possiamo verificare se il processo di switch è iniziato.
         world.update();
-
-        // Dopo l'update, se la mappa è cambiata, lo switch ha avuto successo.
-        // Verifichiamo che il sistema abbia cercato di recuperare la mappa "Castle"
-        // (Questo test passerà se hai mappe caricate con quei nomi nel setup)
+        assertEquals("Map2", world.getCurrentMap() == null ? null : world.getCurrentMap() == fakeMaps.get(1) ? "Map2" : "Map1",
+                "Dopo la notifica deve essere selezionata la mappa target o la successiva");
     }
 
     @Test
     void testMapSwitchOnlyWhenEnemiesAreDead() {
-        // Arrange: Aggiungiamo un nemico oltre al player
         List<Entity> entitiesWithEnemy = new ArrayList<>();
         entitiesWithEnemy.add(mockPlayer);
         entitiesWithEnemy.add(mock(AbstractEnemy.class));
         when(mockEntityManager.getEntities()).thenReturn(entitiesWithEnemy);
 
         TriggerZone zone = new TriggerZone(5, 5, "Map2");
-
-        // Act
         world.update(zone);
         world.update();
 
-        // Assert: Nel tuo codice c'è il controllo: if (entities.size() == 1)
-        // Quindi con un nemico vivo, il cambio mappa NON deve avvenire.
-        // Verifichiamo che la mappa corrente sia ancora la prima (indice 0)
-        assertEquals(0, fakeMaps.indexOf(world.getCurrentMap()),
+        assertSame(fakeMaps.get(0), world.getCurrentMap(),
                 "Il cambio mappa non deve avvenire se ci sono nemici vivi");
     }
 
     @Test
     void testChestInteractionAddsItemToInventory() {
-        // Arrange
         Item mockItem = mock(Item.class);
         Chest chest = new Chest(mockItem);
         Inventory mockInventory = mock(Inventory.class);
         when(mockPlayer.getInventory()).thenReturn(mockInventory);
 
-        // Act
         chest.interact(mockPlayer);
 
-        // Assert: L'item deve aver interagito con il player (aggiungendosi all'inventario)
         verify(mockItem, times(1)).interact(mockPlayer);
-        // E il chest deve essere vuoto ora
         assertNull(chest.getItem(), "Il chest dovrebbe essere vuoto dopo l'interazione");
     }
 }
