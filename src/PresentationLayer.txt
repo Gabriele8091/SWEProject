@@ -1,0 +1,119 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+package "Presentation Layer" {
+  class GamePanel {
+    +paintComponent(Graphics2D g)
+  }
+
+  enum State {
+    MENU
+    PLAY
+    PAUSE
+    GAME_OVER
+    WON
+  }
+
+  class UIManager {
+    +renderHUD(g: Graphics2D))
+    +handleClick(x: int, y: int)
+  }
+
+  class InputHandler {
+    +processInput()
+    +keyPressed(code: int)
+    +keyReleased(code: int)
+  }
+
+  class AnimationSystem {
+    +updateAnimations()
+    +renderEntities(g: Graphics2D)
+    +reset()
+  }
+
+  class movmentAnimationSystem {
+    +animate(entity)
+  }
+   class attackAnimationSystem {
+    +animate(entity)
+  }
+
+  class ProjectileAnimationSystem {
+    +getSprite(Projectile p)
+  }
+package MapRenders
+  {
+  class TiledTileset {
+  }
+
+
+  class TilesetManager {
+    +addTileset(name: String,int firstgid, String imagePath,..)
+  }
+
+  class TilesetData {
+    +getTileImg(id: int): Image
+  }
+  class TiledObject {
+  }
+  class TiledObjectProperties {
+  }
+  class TileLayer {
+  }
+  class TiledMap {
+  +getLayer(name: String)
+  }
+
+  class TiledMapLoader {
+  +loadMad(string filePath)
+  }
+
+  class TiledGameIntegration {
+  +getAllWorldObject()
+  }
+
+  class TiledMapRenderer {
+  +renderLayer(Graphic@D g, String layerName)}
+  }
+
+}
+
+' Relazioni essenziali
+
+JPanel <|-- GamePanel
+GamePanel *-- EntityManager
+GamePanel *-- ProjectileSystem
+GamePanel *-- UIManager
+GamePanel *-- AnimationSystem
+GamePanel *-- attackAnimationSystem
+GamePanel *-- ProjectileAnimationSystem
+GamePanel *-- TiledMapRenderer
+UIManager o-- State
+UIManager *-- EntityManager
+KeyListener <|.. InputHandler
+InputHandler *-- GamePanel
+InputHandler *-- JFrame
+movmentAnimationSystem *-- "Map *" Entity
+attackAnimationSystem *-- "Map *" Entity
+
+AnimationSystem <|.. movmentAnimationSystem
+AnimationSystem <|.. attackAnimationSystem
+
+
+TilesetManager o-- "*" TiledTileset
+TilesetManager *-- "* Map" TilesetData
+TiledObject *-- TiledObjectProperties
+TileLayer *-- TiledObject
+TiledMap *-- TiledTileset
+TiledMap *-- TileLayer
+TiledGameIntegration *-- TiledMap
+TiledGameIntegration *-- triggerZones
+TiledGameIntegration *-- doors
+TiledGameIntegration *-- stairs
+TiledGameIntegration *-- chests
+
+TiledMapRenderer *-- TiledGameIntegration
+TiledMapRenderer *-- TilesetManager
+@enduml

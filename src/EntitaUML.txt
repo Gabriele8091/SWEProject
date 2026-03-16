@@ -1,0 +1,121 @@
+@startuml
+skinparam style strictuml
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+
+
+package "Entità"{
+  interface Observer {
+    +update(observable: Observable)
+  }
+  abstract class Observable {
+    +addObserver(o: Observer)
+    +removeObserver(o: Observer)
+    #notifyObservers()
+  }
+  interface updatable {
+    +update()
+  }
+  abstract class Entity {
+    -health: int
+    -attackPower: int
+    +attack()
+    +takeDamage(dmg: int)
+    +canAttack(): boolean
+  }
+  interface Enemy {
+    +setState(state: EnemyState)
+    +getState(): EnemyState
+    +spawn(x: int, y: int)
+  }
+  abstract class AbstractEnemy {
+    +update()
+    +attack()
+    +spawn(x: int, y: int)
+  }
+  class GameCharacter {
+    +attack()
+    +update()
+    +reduceMana(amount: int)
+  }
+  class Zombie {
+  +attack()
+  }
+  class Bat {
+  +attack()
+  }
+  class Skeleton {
+  +attack()
+  }
+  class Knight {
+  +attack()
+  }
+  class Boss {
+    +attack()
+    +addWorldHooks(wh: WorldHooks)
+    +despawn()
+  }
+  class EnemyFactory {
+    +createEnemy(type: String, x: int, y: int, as: AttackSystem, ms: MovementSystem): Enemy
+  }
+
+  abstract class EnemyState {
+    +execute(enemy: AbstractEnemy)
+  }
+  class PatrolState {
+    +execute(enemy: AbstractEnemy)
+  }
+  class ChaseState {
+    +execute(enemy: AbstractEnemy)
+  }
+  class AttackState {
+    +execute(enemy: AbstractEnemy)
+  }
+
+
+}
+
+
+
+' Ereditarietà / implementazioni
+Observable <|-- Entity
+updatable <|.. Entity
+Entity<|--AbstractEnemy
+Enemy<|..AbstractEnemy
+AbstractEnemy <|-- Zombie
+AbstractEnemy <|-- Bat
+AbstractEnemy <|-- Skeleton
+AbstractEnemy <|-- Knight
+AbstractEnemy <|-- Boss
+Entity <|-- GameCharacter
+
+EnemyState <|-- PatrolState
+EnemyState <|-- ChaseState
+EnemyState <|-- AttackState
+
+
+
+
+
+' Associazioni principali
+
+Map o--  "*" Enemy
+
+
+
+Projectile o-- Entity
+
+
+
+Observable o-- "*" Observer
+Entity *-- AttackSystem
+Entity *-- MovementSystem
+AbstractEnemy *-- EnemyState
+Boss o-- WorldHooks
+GameCharacter *-- InputHandler
+GameCharacter  *-- interactionSystem
+ GameCharacter  *-- Inventory
+GameCharacter  *-- WorldHooks
+
+
+@enduml

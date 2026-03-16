@@ -21,6 +21,8 @@ final class World implements updatable, Observer {
     private String pendingTargetMap;
     private String previousMapName;
     private List<TriggerZone> triggerZones = new ArrayList<>();
+    AttackSystem attackSystem;
+    MovementSystem movementSystem;
 
 
     public GamePanel getGamePanel() {
@@ -28,8 +30,8 @@ final class World implements updatable, Observer {
     }
 
     World(List<Map> maps, CollisionManager collisionManager,
-          EntityManager entityManager, InputHandler inputHandler,
-          worldObjectManager worldObjectManager) {
+          EntityManager entityManager, InputHandler inputHandler, AttackSystem attackSystem,
+          worldObjectManager worldObjectManager,MovementSystem movementSystem) {
         if (maps == null || maps.isEmpty()) throw new IllegalArgumentException("Maps list cannot be null or empty");
         this.entityManager     = entityManager;
         this.worldObjectManager = worldObjectManager;
@@ -37,6 +39,8 @@ final class World implements updatable, Observer {
         this.inputHandler      = inputHandler;
         this.maps              = maps;
         this.currentMap        = maps.get(0);
+        this.attackSystem=attackSystem;
+        this.movementSystem = movementSystem;
 
         initializeCurrentMap();
     }
@@ -66,11 +70,11 @@ final class World implements updatable, Observer {
             existing.setX(spawn[0]); existing.setY(spawn[1]);
             entityManager.addGameCharacter(existing);
         } else {
-            entityManager.addGameCharacter(spawn[0], spawn[1], inputHandler);
+            entityManager.addGameCharacter(spawn[0], spawn[1], inputHandler,attackSystem,movementSystem);
         }
 
         if (!visitedMaps.contains(currentMap)) {
-            entityManager.spawns(currentMap.getEnemySpawns(), currentMap.getEnemies(), currentMap.getEnemyTypes());
+            entityManager.spawns(currentMap.getEnemySpawns(), currentMap.getEnemies(), currentMap.getEnemyTypes(),attackSystem,movementSystem);
             visitedMaps.add(currentMap);
         }
 

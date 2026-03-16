@@ -1,0 +1,95 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+package "Business Logic" {
+  class GameLoop {
+    +start()
+    +stop()
+    +tick()
+  }
+
+  class World {
+    +update()
+    +render(g: Graphics2D)
+    +loadMap(name: String)
+  }
+
+  class EntityManager {
+    +updateEntities()
+    +renderEntities(g: Graphics2D)
+    +spawn(e: Entity)
+  }
+
+  class worldObjectManager {
+    +update()
+    +render(g: Graphics2D)
+    +add(obj: WorldObject)
+  }
+
+  class CollisionManager {
+    +checkCollision(x: int, y: int): boolean
+    +checkEntityHit(px: float, py: float, tol: float, ex: Entity): boolean
+  }
+
+  class AttackSystem {
+    +attack(attacker: Entity)
+    +handleProjectileHits()
+  }
+
+  class InteractionSystem {
+    +interact(player: GameCharacter)
+  }
+
+  class ProjectileSystem {
+    +updateProjectiles()
+    +spawnProjectile(p: Projectile)
+  }
+
+  class MovementSystem {
+    +move(e: Entity, dx: int, dy: int)
+    +canMove(e: Entity, dx: int, dy: int): boolean
+  }
+
+  class WorldHooks {
+    +addSingleItemChest(x: int, y: int, item: Item)
+    +setGameState(gameState: State)
+  }
+}
+
+' Relazioni essenziali
+
+Runnable <|.. GameLoop
+GameLoop *-- EntityManager
+GameLoop *-- InputHandler
+GameLoop *-- GamePanel
+GameLoop *-- World
+ updatable <|.. World
+observer <|.. World
+World *-- EntityManager
+World *-- worldObjectManager
+World *-- CollisionManager
+World *-- ProjectileSystem
+World *-- GamePanel
+World *-- MovementSystem
+World *-- AttackSystem
+World o-- "*" TriggerZone
+World o-- "*" Map
+World *-- InputHandler
+
+updatable <|.. EntityManager
+observer <|.. EntityManager
+EntityManager *-- CollisionManager
+EntityManager o-- "*" Entity
+EntityManager *-- InteractionSystem
+EntityManager o-- WorldHooks
+worldObjectManager o-- "*" WorldObject
+AttackSystem *-- ProjectileSystem
+AttackSystem *-- EntityManager
+MovementSystem *-- CollisionManager
+MovementSystem *-- EntityManager
+InteractionSystem *-- worldObjectManager
+ProjectileSystem o-- "*" Projectile
+WorldHooks *-- World
+WorldHooks *-- GamePanel
+@enduml

@@ -47,7 +47,7 @@ abstract class Entity extends Observable implements updatable {
     private int stunDuration = 2000;
 
     protected int dirX, dirY;
-    private int lastDirX = 0, lastDirY = 1;
+    private int lastDirX = 0, lastDirY = 0;
 
     private long lastMoveTime = 0;
     private int  moveDelay = BASE_MOVE_DELAY;
@@ -358,8 +358,8 @@ class EntityManager implements Observer, updatable {
     private final List<Entity> entities = new ArrayList<>();
     private GameCharacter gameCharacter;
     private final CollisionManager collisionManager;
-    private AttackSystem attackSystem;
-    private MovementSystem movementSystem;
+
+
     private InteractionSystem interactionSystem;
 
     public void setWorldHooks(WordlHooks worldHooks) {
@@ -370,16 +370,12 @@ class EntityManager implements Observer, updatable {
 
     private WordlHooks worldHooks;
 
-    public EntityManager(CollisionManager collisionManager, AttackSystem attackSystem,
-                         MovementSystem movementSystem, InteractionSystem interactionSystem) {
+    public EntityManager(CollisionManager collisionManager, InteractionSystem interactionSystem) {
         this.collisionManager  = collisionManager;
-        this.attackSystem      = attackSystem;
-        this.movementSystem    = movementSystem;
         this.interactionSystem = interactionSystem;
     }
 
-    public void setAttackSystem(AttackSystem as)       { attackSystem = as; }
-    public void setMovementSystem(MovementSystem ms)   { movementSystem = ms; }
+
     public void setInteractionSystem(InteractionSystem is){ interactionSystem = is; }
 
     public void clearEntities() {
@@ -387,7 +383,7 @@ class EntityManager implements Observer, updatable {
         entities.clear();
     }
 
-    public void spawns(List<int[][]> enemySpawns, List<Enemy> enemyTemplates, List<String> enemyTypes) {
+    public void spawns(List<int[][]> enemySpawns, List<Enemy> enemyTemplates, List<String> enemyTypes,AttackSystem attackSystem,MovementSystem movementSystem) {
         if (gameCharacter == null)
             throw new IllegalStateException("GameCharacter must be added before spawning enemies");
         if (enemySpawns.isEmpty()) return;
@@ -424,7 +420,7 @@ class EntityManager implements Observer, updatable {
         throw new IllegalArgumentException("Unknown enemy type: " + e.getClass().getName());
     }
 
-    public void addGameCharacter(int x, int y, InputHandler inputHandler) {
+    public void addGameCharacter(int x, int y, InputHandler inputHandler,AttackSystem attackSystem,MovementSystem movementSystem) {
         if (gameCharacter != null) throw new IllegalStateException("GameCharacter already exists");
         GameCharacter gc = new GameCharacter(x, y, inputHandler, movementSystem, attackSystem, interactionSystem,worldHooks);
         gameCharacter = gc;

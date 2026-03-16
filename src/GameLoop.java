@@ -13,10 +13,10 @@ final class GameLoop implements Runnable {
 
     GameLoop(CollisionManager collisionManager, EntityManager entityManager,
              List<Map> maps, InputHandler inputHandler,
-             worldObjectManager worldObjectManager) {
+             worldObjectManager worldObjectManager,AttackSystem attackSystem,MovementSystem movementSystem) {
         this.entityManager = entityManager;
         this.inputHandler  = inputHandler;
-        this.world = new World(maps, collisionManager, entityManager, inputHandler, worldObjectManager);
+        this.world = new World(maps, collisionManager, entityManager, inputHandler, attackSystem,worldObjectManager,movementSystem);
     }
 
     public World         getWorld()         { return world; }

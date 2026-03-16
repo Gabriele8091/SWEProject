@@ -1,0 +1,152 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+package "Core / Domain" {
+package Oggetti{
+  class WorldObject {
+    +setPosition(x: int, y: int)
+  }
+  class Chest {
+    +getItem(): Item
+    +setItem(i: Item)
+    +interact(player: GameCharacter)
+  }
+  class Door {
+    +interact(player: GameCharacter)
+    +addTriggerZone(tz: TriggerZone)
+    +getTriggerZone(): TriggerZone
+  }
+  class Stairs {
+    +interact(player: GameCharacter)
+    +addTriggerZone(tz: TriggerZone)
+    +getTriggerZone(): TriggerZone
+  }
+  class Decoration {
+    +getDecorationType(): String
+  }
+  class Map {
+    +getGameCharacterStartPosition(): int[]
+    +getEnemySpawns(): List<int[][]>
+    +getWorldObjects(): List<WorldObject>
+  }
+  class TriggerZone {
+    +interact(player: GameCharacter)
+    +setTargetMap(t: String)
+    +isPlayerInZone(p: GameCharacter): boolean
+  }
+  interface Interactive {
+    +interact(player: GameCharacter)
+  }
+  interface Item {
+    +use(player: GameCharacter)
+    +interact(player: GameCharacter)
+  }
+  abstract class Potion {
+    +use(player: GameCharacter)
+    #restore(player: GameCharacter)
+  }
+  class HealthPotion {
+    +interact(player: GameCharacter)
+    +restore(player: GameCharacter)
+  }
+  class ManaPotion {
+    +interact(player: GameCharacter)
+    +restore(player: GameCharacter)
+  }
+  abstract class Weapon {
+    +getDamage(): int
+    +getRange(): int
+    +getSpeed(): int
+  }
+  class Sword {
+    +interact(player: GameCharacter)
+    +use(player: GameCharacter)
+  }
+  class Bow {
+    +interact(player: GameCharacter)
+    +use(player: GameCharacter)
+    +createArrow(): Arrow
+  }
+  abstract class Projectile {
+    +updateFlight()
+    +isExpired(): boolean
+    +use(player: GameCharacter)
+  }
+  abstract class Spell {
+    +interact(player: GameCharacter)
+    +use(player: GameCharacter)
+    #consumeMana(player: GameCharacter)
+  }
+  class Fireball {
+  +use(player: GameCharacter)
+  }
+  class StormStrike {
+  +use(player: GameCharacter)
+  }
+  class Arrow {
+    +interact(player: GameCharacter)
+    +use(player: GameCharacter)
+  }
+  class Inventory {
+    +addItem(item: Item)
+    +switchEquippedItem()
+    +useEquippedItem(player: GameCharacter)
+  }
+  class ItemFactory {
+    +createItem(type: String): Item
+  }
+  class SpecialItem {
+    +interact(player: GameCharacter)
+    +use(player: GameCharacter)
+    }
+  }
+}
+
+
+
+' Ereditarietà / implementazioni
+
+
+
+Interactive <|-- Item
+Item <|.. Potion
+Potion <|-- HealthPotion
+Potion <|-- ManaPotion
+Item <|.. Weapon
+Weapon <|-- Sword
+Weapon <|-- Bow
+Item <|.. Projectile
+Projectile <|-- Spell
+Spell <|-- Fireball
+Spell <|-- StormStrike
+Projectile <|-- Arrow
+Item <|.. SpecialItem
+WorldObject <|-- Chest
+Interactive <|.. Chest
+WorldObject <|-- Door
+Interactive <|.. Door
+WorldObject <|-- Stairs
+Interactive <|.. Stairs
+WorldObject<|-- Decoration
+WorldObject <|-- TriggerZone
+Interactive <|.. TriggerZone
+
+
+
+' Associazioni principali
+Chest o-- Item
+Door *-- TriggerZone
+Stairs *-- TriggerZone
+Map o--  "*" Enemy
+Map o--  "*" TriggerZone
+Map o--  "*" WorldObject
+Map o--  TileMapRenderer
+
+
+Projectile o-- Entity
+
+Inventory o-- "*" Item
+worldObjectManager o-- "*" WorldObject
+@enduml

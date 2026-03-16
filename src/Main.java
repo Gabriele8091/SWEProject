@@ -28,15 +28,13 @@ public class Main {
                 new ArrayList<>(), tiledMap1.getMapWidthInTiles(), tiledMap1.getMapHeightInTiles(), new ArrayList<>());
         final InputHandler inputHandler          = new InputHandler();
 
-        final EntityManager entityManager        = new EntityManager(collisionManager, null, null, null);
+        final EntityManager entityManager        = new EntityManager(collisionManager, null);
 
         final AttackSystem       attackSystem       = new AttackSystem(entityManager);
         final MovementSystem     movementSystem     = new MovementSystem(collisionManager, entityManager);
         final InteractionSystem  interactionSystem  = new InteractionSystem(worldObjManager);
         final ProjectileSystem   projectileSystem   = new ProjectileSystem(collisionManager, entityManager);
         attackSystem.setProjectileSystem(projectileSystem);
-        entityManager.setAttackSystem(attackSystem);
-        entityManager.setMovementSystem(movementSystem);
         entityManager.setInteractionSystem(interactionSystem);
 
         fillChests(tiledMap1, new HealthPotion(), new Sword(), new Bow());
@@ -69,7 +67,7 @@ public class Main {
         map5.setSolidTilePositions(tiledMap5.getCollisionTilePositions("Livello tile 2"));
 
         final List<Map> maps = List.of(map1, map2, map3, map4, map5);
-        final GameLoop gameLoop = new GameLoop(collisionManager, entityManager, new ArrayList<>(maps), inputHandler, worldObjManager);
+        final GameLoop gameLoop = new GameLoop(collisionManager, entityManager, new ArrayList<>(maps), inputHandler, worldObjManager,attackSystem,movementSystem);
 
         final World world = gameLoop.getWorld();
         world.registerMap("map1.tmj",           map1);
