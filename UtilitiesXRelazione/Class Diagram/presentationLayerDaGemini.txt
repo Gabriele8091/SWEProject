@@ -1,0 +1,125 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+package "Presentation Layer" {
+
+  class GamePanel {
+    -entityManager: EntityManager
+    -projectileSystem: ProjectileSystem
+    -uiManager: UIManager
+    -mapRenderer: TiledMapRenderer
+    -gameBuffer: BufferedImage
+    -bossLoot: Chest
+    +setBossLoot(bossLoot: Chest)
+    +getGameState(): State
+    +setGameState(s: State)
+    +paintComponent(g: Graphics)
+  }
+
+  enum State {
+    MENU
+    PLAYING
+    PAUSED
+    GAME_OVER
+    WON
+  }
+
+  class UIManager {
+    -gameState: State
+    -showControls: boolean
+    -entityManager: EntityManager
+    +UIManager(entityManager: EntityManager)
+    +getGameState(): State
+    +setGameState(s: State)
+    +toggleShowControls()
+    +isShowControls(): boolean
+    +handleClick(bufX: int, bufY: int): boolean
+    +renderHUD(g: Graphics2D)
+    +renderOverlay(g: Graphics2D)
+  }
+
+  class InputHandler {
+    -keys: boolean[]
+    -up: boolean
+    -down: boolean
+    -left: boolean
+    -right: boolean
+    -run: boolean
+    -mouseAttack: boolean
+    -attack: boolean
+    -isFullscreen: boolean
+    +setGameFrame(frame: JFrame)
+    +setGamePanel(panel: GamePanel)
+    +update()
+    +keyPressed(e: KeyEvent)
+    +keyReleased(e: KeyEvent)
+    +createMouseAdapter(): MouseAdapter
+  }
+
+  interface AnimationSystem {
+    +animate(entity: Entity)
+  }
+
+  class movmentAnimationSystem {
+    +animate(entity: Entity)
+    -loadSprites()
+  }
+
+  class ProjectileAnimationSystem {
+    +getSprite(projectile: Projectile): BufferedImage
+  }
+
+  package MapRenders {
+
+    class TiledTileset {
+      +firstgid: int
+      +name: String
+      +image: String
+      +imagewidth: int
+      +imageheight: int
+      +tilewidth: int
+      +tileheight: int
+      +tilecount: int
+      +columns: int
+    }
+
+    class TilesetManager {
+      -tilesets: Map<Integer, TilesetData>
+      +addTileset(firstgid: int, imagePath: String, tileWidth: int, tileHeight: int, columns: int)
+      +getTileImage(gid: int): BufferedImage
+    }
+
+    class TilesetData {
+      +firstgid: int
+      +image: BufferedImage
+      +tileWidth: int
+      +tileHeight: int
+      +columns: int
+      +tileCount: int
+      +getTileImage(id: int): BufferedImage
+    }
+
+    class TiledMapRenderer {
+      +addTileset(firstgid: int, imagePath: String, tileWidth: int, tileHeight: int, columns: int)
+      +renderBackgroundLayers(g: Graphics2D)
+      +renderForegroundLayer(g: Graphics2D)
+    }
+  }
+}
+
+' Relazioni
+JPanel <|-- GamePanel
+KeyListener <|.. InputHandler
+
+GamePanel *-- UIManager
+GamePanel *-- TiledMapRenderer
+
+UIManager o-- State
+InputHandler *-- GamePanel
+
+AnimationSystem <|.. movmentAnimationSystem
+
+TilesetManager *-- TilesetData
+@enduml

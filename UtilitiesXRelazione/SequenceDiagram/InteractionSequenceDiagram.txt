@@ -1,0 +1,36 @@
+@startuml
+autonumber
+actor "Input / Player" as input
+
+participant "InteractionSystem" as interSys
+participant "Chest\n(WorldObject)" as chest
+participant "SpecialItem\n(Item)" as item
+participant "Inventory" as inv
+
+input -> interSys : interactWithWorldObject(player)
+activate interSys
+
+interSys -> interSys : check distance <= 1.5
+interSys -> interSys : check !player.getInventory().isFull()
+
+interSys -> chest : interact(player)
+activate chest
+
+chest -> item : interact(player)
+activate item
+
+item -> inv : addItem(this)
+activate inv
+inv --> item : (oggetto aggiunto)
+deactivate inv
+
+item --> chest : (fine interazione oggetto)
+deactivate item
+
+chest -> chest : item = null (svuota la cassa)
+chest --> interSys : (fine interazione cassa)
+deactivate chest
+
+interSys --> input : (azione completata)
+deactivate interSys
+@enduml

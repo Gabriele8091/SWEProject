@@ -1,0 +1,27 @@
+@startuml
+left to right direction
+
+
+actor "Utente (User)" as user
+actor "Game Engine (GamePanel)" as engine
+
+
+    usecase "Navigare nei Menu" as Menu
+    usecase "Avviare Partita (PLAYING)" as Play
+    usecase "Mettere in Pausa (PAUSED)" as Pause
+    usecase "Attivare/Disattivare Schermo Intero" as Fullscreen
+    usecase "Mostrare Schermata Game Over" as GameOver
+    usecase "Mostrare Schermata Vittoria" as Victory
+
+
+user --> Menu
+user --> Play
+user --> Pause
+user --> Fullscreen
+
+Menu ..> Play : <<include>>
+
+engine --> GameOver : Condizione (Player Health = 0)
+engine --> Victory : Condizione (Use SpecialItem)
+
+@enduml

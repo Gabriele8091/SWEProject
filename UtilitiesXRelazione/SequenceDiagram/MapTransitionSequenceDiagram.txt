@@ -1,0 +1,44 @@
+@startuml
+autonumber
+actor "Movimento Giocatore" as move
+
+participant "TriggerZone\n(Observable)" as tz
+participant "World\n(Observer)" as w
+participant "EntityManager" as em
+participant "GameLoop" as gl
+
+move -> tz : player entra nella zona
+activate tz
+
+tz -> tz : notifyObservers()
+tz -> w : update(this)
+activate w
+
+w -> em : getEntities().size()
+activate em
+em --> w : return 1 (solo il player rimasto)
+deactivate em
+
+w -> tz : getTargetMap()
+tz --> w : return "Map2.tmj"
+
+w -> w : pendingMapSwitch = true
+w -> w : pendingTargetMap = "Map2.tmj"
+
+w --> tz : (fine notifica)
+deactivate w
+deactivate tz
+
+== Frame Successivo ==
+
+gl -> w : update()
+activate w
+
+w -> w : check pendingMapSwitch == true
+w -> w : switchToMap(pendingTargetMap)
+w -> w : initializeCurrentMap()
+w -> w : pendingMapSwitch = false
+
+w --> gl : (mondo aggiornato)
+deactivate w
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+left to right direction
+
+
+actor "Giocatore" as player
+
+
+    usecase "Scorrere oggetti equipaggiati" as SwitchItem
+    usecase "Usare oggetto equipaggiato" as UseItem
+    usecase "Consumare Mana" as UseMana
+    usecase "Ripristinare Salute" as Heal
+    usecase "Rimuovere oggetto (se monouso)" as RemoveItem
+
+player --> SwitchItem
+player --> UseItem
+
+usecase "Lanciare Magia (Spell)" as Spell
+usecase "Usare Pozione (HealthPotion)" as Potion
+usecase "Usare Oggetto Speciale" as Special
+
+UseItem <|-- Spell
+UseItem <|-- Potion
+UseItem <|-- Special
+
+Spell ..> UseMana : <<include>>
+Potion ..> Heal : <<include>>
+Potion ..> RemoveItem : <<include>>
+Special ..> RemoveItem : <<extend>> (Vittoria)
+
+@enduml

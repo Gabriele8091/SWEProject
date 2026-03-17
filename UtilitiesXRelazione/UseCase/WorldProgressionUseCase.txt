@@ -1,0 +1,31 @@
+@startuml
+left to right direction
+
+
+actor "Giocatore" as player
+actor "Sistema (World & WorldHooks)" as system
+
+
+    usecase "Entrare in una TriggerZone" as EnterTrigger
+    usecase "Notificare il World (Observer Pattern)" as NotifyWorld
+    usecase "Verificare condizione (Es: Nessun nemico rimasto)" as CheckEnemies
+    usecase "Caricare la nuova Mappa" as SwitchMap
+    
+    usecase "Sconfiggere il Boss" as DefeatBoss
+    usecase "Generare Cassa del Boss (Boss Loot)" as SpawnLoot
+    usecase "Fine Partita / Vittoria" as WinGame
+
+player --> EnterTrigger
+player --> DefeatBoss
+
+EnterTrigger ..> NotifyWorld : <<include>>
+NotifyWorld ..> CheckEnemies : <<include>>
+CheckEnemies ..> SwitchMap : <<extend>> (Se i nemici sono morti)
+
+DefeatBoss ..> SpawnLoot : <<include>>
+SpawnLoot ..> WinGame : <<extend>> (Tramite SpecialItem)
+
+system --> SwitchMap
+system --> SpawnLoot : tramite WorldHooks
+
+@enduml

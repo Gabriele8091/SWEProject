@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+
+
+actor "Giocatore" as player
+actor "Sistema (World/Map)" as system
+
+
+    usecase "Interagire con l'ambiente" as Interact
+    usecase "Aprire Cassa" as OpenChest
+    usecase "Raccogliere Oggetto" as Loot
+    usecase "Interagire con Porta" as OpenDoor
+    usecase "Entrare in una TriggerZone" as Trigger
+    usecase "Cambiare Mappa" as SwitchMap
+
+
+player --> Interact
+player --> Trigger
+
+Interact <|-- OpenChest
+Interact <|-- OpenDoor
+
+OpenChest ..> Loot : <<include>>
+Trigger ..> SwitchMap : <<include>>
+
+system --> SwitchMap
+
+@enduml

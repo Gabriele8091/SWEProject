@@ -1,0 +1,40 @@
+@startuml
+autonumber
+skinparam maxMessageSize 150
+actor "Motore/Thread" as thread
+
+participant "GameLoop" as gl
+participant "World" as w
+participant "EntityManager" as em
+participant "GameCharacter\n(Entity)" as player
+participant "CollisionManager" as cm
+
+thread -> gl : run()
+activate gl
+
+loop while running == true
+    gl -> w : update()
+    activate w
+    
+    w -> em : update()
+    activate em
+    
+    em -> player : update()
+    activate player
+    player --> em : (fine update entità)
+    deactivate player
+    
+    em -> cm : updateEntities(entities)
+    activate cm
+    cm --> em : (aggiornamento completato)
+    deactivate cm
+    
+    em --> w : (fine update manager)
+    deactivate em
+    
+    w --> gl : (fine update mondo)
+    deactivate w
+end
+
+deactivate gl
+@enduml

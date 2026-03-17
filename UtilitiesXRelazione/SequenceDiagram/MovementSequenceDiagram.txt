@@ -1,0 +1,47 @@
+@startuml
+autonumber
+skinparam maxMessageSize 150
+actor "GameLoop\n(tramite World/EntityManager)" as gl
+
+participant "GameCharacter\n(Player)" as player
+participant "InputHandler" as input
+participant "MovementSystem" as moveSys
+participant "CollisionManager" as collision
+participant "AnimationSystem" as animSys
+
+gl -> player : update()
+activate player
+
+player -> input : legge stato tasti (W, A, S, D, ecc.)
+activate input
+input --> player : (restituisce dirX, dirY)
+deactivate input
+
+player -> moveSys : elabora movimento (dirX, dirY)
+activate moveSys
+
+moveSys -> collision : checkCollision(targetX, targetY)
+activate collision
+
+alt Cella Libera
+    collision --> moveSys : return false
+    moveSys -> player : setX(targetX), setY(targetY)
+else Cella Occupata (Muro o Entità)
+    collision --> moveSys : return true
+    moveSys -> moveSys : annulla spostamento
+end
+deactivate collision
+
+moveSys --> player : (calcolo completato)
+deactivate moveSys
+
+player -> animSys : animate(this)
+activate animSys
+animSys -> animSys : calcola frame in base al tempo
+animSys -> player : setCurrentSprite(frame)
+animSys --> player : (animazione aggiornata)
+deactivate animSys
+
+player --> gl : (fine update del player)
+deactivate player
+@enduml

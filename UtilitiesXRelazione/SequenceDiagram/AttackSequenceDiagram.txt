@@ -1,0 +1,47 @@
+@startuml
+autonumber
+actor "GameCharacter\n(Player)" as player
+
+participant "AttackSystem" as asys
+participant "Inventory" as inv
+participant "Spell" as spell
+participant "AbstractEnemy\n(Target)" as enemy
+participant "ProjectileSystem" as psys
+
+player -> asys : attack(player)
+activate asys
+
+asys -> inv : getCurrentlyEquipped()
+activate inv
+inv --> asys : return Spell
+deactivate inv
+
+asys -> asys : closestEnemy(player, range)
+asys -> spell : canCast(player)
+activate spell
+spell --> asys : return true
+deactivate spell
+
+asys -> spell : consumeMana(player)
+activate spell
+spell --> asys
+deactivate spell
+
+asys -> spell : getDamage()
+activate spell
+spell --> asys : return damageAmount
+deactivate spell
+
+asys -> enemy : takeDamage(damageAmount)
+activate enemy
+enemy --> asys : (salute ridotta)
+deactivate enemy
+
+asys -> psys : spawnProjectile(spell, player, dirX, dirY)
+activate psys
+psys --> asys : (proiettile aggiunto)
+deactivate psys
+
+asys --> player : (attacco completato)
+deactivate asys
+@enduml
