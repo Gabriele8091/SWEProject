@@ -8,6 +8,7 @@ actor "Giocatore" as player
     usecase "Scorrere oggetti equipaggiati" as SwitchItem
     usecase "Usare oggetto equipaggiato" as UseItem
     usecase "Consumare Mana" as UseMana
+    usecase "Consumare frecce" as UseArrow
     usecase "Ripristinare Salute" as Heal
     usecase "Rimuovere oggetto (se monouso)" as RemoveItem
 
@@ -16,15 +17,20 @@ player --> UseItem
 
 usecase "Lanciare Magia (Spell)" as Spell
 usecase "Usare Pozione (HealthPotion)" as Potion
+usecase "Usare Spada)" as Sword
+usecase "Usare Arco" as Bow
 usecase "Usare Oggetto Speciale" as Special
 
 UseItem <|-- Spell
 UseItem <|-- Potion
 UseItem <|-- Special
+UseItem <|-- Sword
+UseItem <|-- Bow
 
 Spell ..> UseMana : <<include>>
 Potion ..> Heal : <<include>>
+Bow ..> UseArrow : <<include>>
 Potion ..> RemoveItem : <<include>>
-Special ..> RemoveItem : <<extend>> (Vittoria)
+Special ..> RemoveItem : <<include>> (Vittoria)
 
 @enduml

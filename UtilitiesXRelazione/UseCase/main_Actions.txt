@@ -1,5 +1,6 @@
 @startuml
 
+
 left to right direction
 
 actor "Giocatore" as player
@@ -11,20 +12,27 @@ actor "Nemico (Boss, Skeleton, etc.)" as enemy
     usecase "Attaccare (Melee)" as Attack
     usecase "Attaccare a Distanza (Arco/Magia)" as Ranged
     usecase "Generare Proiettile" as SpawnProj
-    usecase "Ricevere Danno" as Damage
+    usecase "Applicare Danno" as Damage
     usecase "Eseguire Animazione" as Anim
+    usecase "Vincere" as Win
+    usecase "Morire" as Die
 
 
 player --> Move
 player --> Attack
 player --> Ranged
+player --> Win
+player --> Die
 
 enemy --> Move
 enemy --> Attack
+enemy --> Die
 
 Move ..> Collision : <<include>>
 Attack ..> Collision : <<include>>
 Ranged ..> SpawnProj : <<include>>
+Ranged ..> Collision : <<include>>
+Ranged ..> Anim : <<include>>
 Attack ..> Damage : <<include>>
 SpawnProj ..> Damage : <<include>>
 

@@ -10,18 +10,27 @@ actor "Sistema (World/Map)" as system
     usecase "Aprire Cassa" as OpenChest
     usecase "Raccogliere Oggetto" as Loot
     usecase "Interagire con Porta" as OpenDoor
+    usecase "Interagire con Scale" as Stairs
     usecase "Entrare in una TriggerZone" as Trigger
     usecase "Cambiare Mappa" as SwitchMap
+    usecase "Inserire in inventario" as PutInInventory
+    usecase "Collidere" as Collision
 
 
 player --> Interact
-player --> Trigger
 
-Interact <|-- OpenChest
-Interact <|-- OpenDoor
 
-OpenChest ..> Loot : <<include>>
-Trigger ..> SwitchMap : <<include>>
+Interact <|-- Loot
+Interact <|-- SwitchMap
+Interact <|-- Collision
+
+SwitchMap <|-- OpenDoor
+SwitchMap <|-- Stairs
+
+Loot ..> OpenChest : <<include>>
+Loot ..> PutInInventory : <<include>>
+ OpenDoor ..> Trigger  : <<include>>
+ Stairs ..> Trigger  : <<include>>
 
 system --> SwitchMap
 

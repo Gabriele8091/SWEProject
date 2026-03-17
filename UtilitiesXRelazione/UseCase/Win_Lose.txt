@@ -1,0 +1,34 @@
+@startuml
+left to right direction
+
+
+actor "Giocatore" as player
+
+
+
+
+    usecase "Vincere" as Win
+    usecase "Perdere" as lose
+
+
+    
+    usecase "Sconfiggere il Boss" as DefeatBoss
+    usecase "Perdere tutti i PV" as ZeroPV
+    usecase "Prendere danno" as TakeDmg
+    usecase "Generare Cassa del Boss (Boss Loot)" as SpawnLoot
+
+player --> Win
+player --> lose
+
+Win ..> SpawnLoot : <<include>>
+lose ..> ZeroPV : <<include>>
+ZeroPV ..> TakeDmg : <<include>>
+SpawnLoot ..> DefeatBoss : <<include>>
+
+
+
+
+
+
+
+@enduml
