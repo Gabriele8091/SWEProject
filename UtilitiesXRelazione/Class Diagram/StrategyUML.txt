@@ -1,0 +1,49 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+package "Strategy Design Pattern (Enemy AI)" {
+
+  ' --- Context (Il Contesto che utilizza la strategia) ---
+  interface Enemy {
+    +setState(state: EnemyState)
+    +getState(): EnemyState
+  }
+
+  abstract class AbstractEnemy {
+    +update()
+    +attack()
+  }
+
+  ' --- Strategy (L'interfaccia/astrazione della strategia) ---
+  abstract class EnemyState {
+    +execute(enemy: AbstractEnemy)
+  }
+
+  ' --- Concrete Strategies (Le implementazioni specifiche) ---
+  class PatrolState {
+    +execute(enemy: AbstractEnemy)
+  }
+
+  class ChaseState {
+    +execute(enemy: AbstractEnemy)
+  }
+
+  class AttackState {
+    +execute(enemy: AbstractEnemy)
+  }
+
+  ' --- Relazioni di Implementazione / Ereditarietà ---
+  Enemy <|.. AbstractEnemy
+
+  EnemyState <|-- PatrolState
+  EnemyState <|-- ChaseState
+  EnemyState <|-- AttackState
+
+  ' --- Relazioni del Pattern Strategy ---
+  ' Il Context aggrega/mantiene un riferimento alla Strategy astratta
+  Enemy o-- EnemyState
+
+}
+@enduml

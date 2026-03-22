@@ -1,0 +1,76 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+package "Factory Design Pattern" {
+
+  ' =========================================
+  ' ENEMY FACTORY SUBSYSTEM
+  ' =========================================
+  package "Enemy Factory" {
+
+    class EnemyFactory {
+      +createEnemy(type: String, x: int, y: int, as: AttackSystem, ms: MovementSystem): Enemy
+    }
+
+    interface Enemy {
+      +spawn(x: int, y: int)
+    }
+
+    abstract class AbstractEnemy {
+    }
+
+    class Zombie {
+    }
+
+    class Boss {
+    }
+
+    ' Gerarchia dei prodotti
+    Enemy <|.. AbstractEnemy
+    AbstractEnemy <|-- Zombie
+    AbstractEnemy <|-- Boss
+
+    ' Relazione di creazione (Il Factory crea il Prodotto)
+    EnemyFactory ..> Enemy : "<<instantiates>>"
+  }
+
+  ' =========================================
+  ' ITEM FACTORY SUBSYSTEM
+  ' =========================================
+  package "Item Factory" {
+
+    class ItemFactory {
+      +createItem(type: String): Item
+    }
+
+    interface Item {
+      +use(player: GameCharacter)
+      +interact(player: GameCharacter)
+    }
+
+    abstract class Weapon {
+    }
+
+    abstract class Potion {
+    }
+
+    class Sword {
+    }
+
+    class HealthPotion {
+    }
+
+    ' Gerarchia dei prodotti
+    Item <|.. Weapon
+    Item <|.. Potion
+    Weapon <|-- Sword
+    Potion <|-- HealthPotion
+
+    ' Relazione di creazione (Il Factory crea il Prodotto)
+    ItemFactory ..> Item : "<<instantiates>>"
+  }
+
+}
+@enduml

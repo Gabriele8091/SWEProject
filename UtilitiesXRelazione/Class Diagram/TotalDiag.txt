@@ -1,0 +1,32 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+
+package DomainModel{
+    package oggetti{
+        package consumabili
+        package MapObj
+        package weapon
+    }
+    package Entità
+
+}
+package BuisnessLogic{
+    package Handlers_and_Managers
+}
+package PresentationLayer{
+    package MapRenders
+    package Animations
+}
+actor user as User
+
+Entità <--> oggetti
+consumabili <--> MapObj
+MapObj <--> weapon
+weapon <--> consumabili
+MapRenders <--> Animations
+DomainModel <--> BuisnessLogic
+BuisnessLogic <--> PresentationLayer
+PresentationLayer <--> User
+BuisnessLogic <--> User

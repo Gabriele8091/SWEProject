@@ -1,0 +1,57 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+package "Observer Design Pattern" {
+
+  ' --- Interfacce e Classi Astratte Base del Pattern ---
+  interface Observer {
+    +update(observable: Observable)
+  }
+
+  abstract class Observable {
+    +addObserver(o: Observer)
+    +removeObserver(o: Observer)
+    #notifyObservers()
+  }
+
+  ' --- Implementazioni Concrete degli Observer ---
+  class World {
+    +update(observable: Observable)
+  }
+
+  class EntityManager {
+    +update(observable: Observable)
+  }
+
+  ' --- Implementazioni Concrete degli Observable ---
+  abstract class Entity {
+    -health: int
+    +takeDamage(dmg: int)
+  }
+
+  class TriggerZone {
+    +setTargetMap(t: String)
+    +interact(player: GameCharacter)
+  }
+
+  ' --- Relazioni di Implementazione / Ereditarietà ---
+  Observer <|.. World
+  Observer <|.. EntityManager
+
+  Observable <|-- Entity
+  Observable <|-- TriggerZone
+
+  ' --- Relazioni di Composizione e Aggregazione (Pattern e Architettura) ---
+
+  ' Relazione base del pattern
+  Observable o-- "*" Observer
+
+  ' Composizioni architetturali tra Observer e Observable
+  World *-- EntityManager
+  World o-- "*" TriggerZone
+  EntityManager o-- "*" Entity
+
+}
+@enduml

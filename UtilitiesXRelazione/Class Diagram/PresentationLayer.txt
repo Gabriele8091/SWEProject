@@ -3,10 +3,18 @@ skinparam classAttributeIconSize 0
 skinparam linetype ortho
 skinparam packageStyle rectangle
 
+class InputHandler {
+    +processInput()
+    +keyPressed(code: int)
+    +keyReleased(code: int)
+  }
+
 package "Presentation Layer" {
   class GamePanel {
     +paintComponent(Graphics2D g)
   }
+
+  package Animations{
 
   enum State {
     MENU
@@ -21,11 +29,6 @@ package "Presentation Layer" {
     +handleClick(x: int, y: int)
   }
 
-  class InputHandler {
-    +processInput()
-    +keyPressed(code: int)
-    +keyReleased(code: int)
-  }
 
   class AnimationSystem {
     +updateAnimations()
@@ -42,6 +45,7 @@ package "Presentation Layer" {
 
   class ProjectileAnimationSystem {
     +getSprite(Projectile p)
+  }
   }
 package MapRenders
   {

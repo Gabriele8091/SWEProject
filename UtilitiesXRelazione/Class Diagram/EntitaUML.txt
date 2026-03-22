@@ -1,7 +1,7 @@
 @startuml
-skinparam style strictuml
-skinparam packageStyle rectangle
 skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
 
 
 package "Entità"{

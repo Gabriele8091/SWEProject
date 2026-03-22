@@ -5,26 +5,29 @@ skinparam packageStyle rectangle
 package "Business Logic" {
   class GameLoop {
     +start()
-    +stop()
-    +tick()
+    +run()
+  }
+  class InputHandler {
+    +update()
+    +keyPressed(code: int)
+    +keyReleased(code: int)
   }
 
   class World {
     +update()
-    +render(g: Graphics2D)
-    +loadMap(name: String)
+    +update(Observable observable)
+    +initializeCurrentMap()
   }
 
   class EntityManager {
-    +updateEntities()
-    +renderEntities(g: Graphics2D)
-    +spawn(e: Entity)
+    +update()
+    +update(Observable observable)
+    +addGameCharacter(GameCharacter gc)
   }
 
   class worldObjectManager {
-    +update()
-    +render(g: Graphics2D)
-    +add(obj: WorldObject)
+    +addWorldObject(WorldObject obj)
+    +getWorldObjects()
   }
 
   class CollisionManager {
@@ -34,21 +37,21 @@ package "Business Logic" {
 
   class AttackSystem {
     +attack(attacker: Entity)
-    +handleProjectileHits()
+    +closestEnemy(GameCharacter player, int range)
   }
 
   class InteractionSystem {
-    +interact(player: GameCharacter)
+    +interactWithWorldObject(GameCharacter player)
   }
 
   class ProjectileSystem {
-    +updateProjectiles()
-    +spawnProjectile(p: Projectile)
+    +update()
+    +spawnProjectile(p: Projectile,...)
   }
 
   class MovementSystem {
-    +move(e: Entity, dx: int, dy: int)
-    +canMove(e: Entity, dx: int, dy: int): boolean
+    +moveEntity(Entity entity, int newX, int newY)
+    +getDistanceFromPlayer(Entity entity)
   }
 
   class WorldHooks {
@@ -76,9 +79,13 @@ World *-- AttackSystem
 World o-- "*" TriggerZone
 World o-- "*" Map
 World *-- InputHandler
+InputHandler *-- GamePanel
+InputHandler *-- JFrame
 
 updatable <|.. EntityManager
+updatable <|.. ProjectileSystem
 observer <|.. EntityManager
+KeyListener <|.. InputHandler
 EntityManager *-- CollisionManager
 EntityManager o-- "*" Entity
 EntityManager *-- InteractionSystem

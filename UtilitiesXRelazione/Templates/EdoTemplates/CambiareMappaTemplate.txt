@@ -1,0 +1,9 @@
+| Campo | Descrizione |
+| :--- | :--- |
+| **Attori** | Giocatore (Principale), Sistema / World (Secondario) |
+| **Obiettivo** | Spostarsi in una nuova mappa o stanza interagendo con un elemento di transito (Porta o Scale). |
+| **Livello** | User-goal |
+| **Pre-conditions** | 1. Il gioco è in stato `PLAYING`.<br>2. Il Giocatore si trova in prossimità di un oggetto `Door` o `Stairs` 3. Tutti i nemici nella mappa corrente devono essere stati sconfitti . |
+| **Post-conditions** | **Successo:** La mappa corrente viene sostituita con la mappa di destinazione (`Target Map`) e il giocatore viene posizionato nella nuova area.**Fallimento:** Il giocatore rimane nella mappa attuale. |
+| **Normal flow** | 1. Il Giocatore si avvicina alla porta o alle scale e preme il tasto di interazione ('E').2. Il Sistema (`InteractionSystem`) riceve l'input e verifica che la distanza sia valida.3. Viene attivata la `TriggerZone` associata all'oggetto (include: *Entrare in una TriggerZone*).<br>4. La `TriggerZone` notifica il proprio evento al Sistema (`World`).5. Il Sistema verifica che non ci siano nemici vivi nella mappa.6. Il Sistema programma il cambio mappa per il frame successivo 7. Al successivo aggiornamento (update), il Sistema sostituisce la mappa attuale e carica la nuova area. |
+| **Alternative flows** | **A1. Interazione tramite Scale (Stairs):** Il flusso è identico al flusso normale, ma innescato da un oggetto di tipo `Stairs` anziché `Door`.**A2. Nemici ancora presenti in mappa:** Se al passo 5 il Sistema rileva la presenza di altre entità oltre al Giocatore, la notifica della `TriggerZone` viene ignorata e il cambio mappa non avviene.**A3. Fuori range:** Il Giocatore preme 'E' ma si trova a una distanza maggiore di quella minima dall'oggetto di transito; l'input viene ignorato. |
