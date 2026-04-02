@@ -7,16 +7,16 @@ final class GameLoop implements Runnable {
 
     private final EntityManager      entityManager;
     private final World              world;
-    private final InputHandler       inputHandler;
+    private final InputListener inputListener;
     private GamePanel                gamePanel;
     private boolean                  running;
 
     GameLoop(CollisionManager collisionManager, EntityManager entityManager,
-             List<Map> maps, InputHandler inputHandler,
+             List<Map> maps, InputListener inputListener,
              worldObjectManager worldObjectManager,AttackSystem attackSystem,MovementSystem movementSystem) {
         this.entityManager = entityManager;
-        this.inputHandler  = inputHandler;
-        this.world = new World(maps, collisionManager, entityManager, inputHandler, attackSystem,worldObjectManager,movementSystem);
+        this.inputListener = inputListener;
+        this.world = new World(maps, collisionManager, entityManager, inputListener.getInputHandler(), attackSystem,worldObjectManager,movementSystem);
     }
 
     public World         getWorld()         { return world; }
@@ -28,18 +28,38 @@ final class GameLoop implements Runnable {
 
     @Override
     public void run() {
-        long lastTime = System.nanoTime();
         long fpsTimer = System.currentTimeMillis();
         int  frames   = 0;
 
         while (running) {
             long now = System.nanoTime();
-            lastTime = now;
 
-            inputHandler.update();
-            if (gamePanel != null && gamePanel.getGameState() == State.PLAYING)
-                world.update();
-            if (gamePanel != null) gamePanel.repaint();
+            inputListener.update();
+
+            if (gamePanel != null) {
+                InputHandler inputHandler = inputListener.getInputHandler();
+
+                if (inputHandler.isPausePressed() && !inputHandler.isPauseConsumed()) {
+                    State current = gamePanel.getGameState();
+                    if (current == State.PLAYING) {
+                        gamePanel.setGameState(State.PAUSED);
+                    } else if (current == State.PAUSED) {
+                        gamePanel.setGameState(State.PLAYING);
+                    }
+                    inputHandler.setPauseConsumed(true);
+                }
+
+                if (inputHandler.isFullscreenTogglePressed() && !inputHandler.isFullscreenToggleConsumed()) {
+                    inputHandler.toggle();
+                    inputHandler.setFullscreenToggleConsumed(true);
+                }
+
+                if (gamePanel.getGameState() == State.PLAYING) {
+                    world.update();
+                }
+
+                gamePanel.repaint();
+            }
 
             frames++;
             long sleep = (OPTIMAL_NS - (System.nanoTime() - now)) / 1_000_000;

@@ -78,10 +78,9 @@ class EntityTest {
 
     @Test
     void testObserverNotificationOnDeath() {
-        // Questo è un test avanzato per il tuo pattern Observer!
         entity.setHealth(10);
 
-        // Creiamo un observer fittizio (es. l'EntityManager) che cambia una variabile se notificato
+
         final boolean[] wasNotified = {false};
         Observer mockObserver = new Observer() {
             @Override

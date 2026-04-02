@@ -28,6 +28,8 @@ public class Main {
                 new ArrayList<>(), tiledMap1.getMapWidthInTiles(), tiledMap1.getMapHeightInTiles(), new ArrayList<>());
         final InputHandler inputHandler          = new InputHandler();
 
+        final InputListener InputListener        = new InputListener(inputHandler);
+
         final EntityManager entityManager        = new EntityManager(collisionManager, null);
 
         final AttackSystem       attackSystem       = new AttackSystem(entityManager);
@@ -67,7 +69,8 @@ public class Main {
         map5.setSolidTilePositions(tiledMap5.getCollisionTilePositions("Livello tile 2"));
 
         final List<Map> maps = List.of(map1, map2, map3, map4, map5);
-        final GameLoop gameLoop = new GameLoop(collisionManager, entityManager, new ArrayList<>(maps), inputHandler, worldObjManager,attackSystem,movementSystem);
+
+        final GameLoop gameLoop = new GameLoop(collisionManager, entityManager, new ArrayList<>(maps), InputListener, worldObjManager,attackSystem,movementSystem);
 
         final World world = gameLoop.getWorld();
         world.registerMap("map1.tmj",           map1);
@@ -81,9 +84,10 @@ public class Main {
         gamePanel.setMapRenderer(map1.getMapRenderer());
         world.setGamePanel(gamePanel);
         world.setProjectileSystem(projectileSystem);
-        gamePanel.addKeyListener(inputHandler);
-        gamePanel.addMouseListener(inputHandler.createMouseAdapter());
+        gamePanel.addKeyListener(InputListener);
+        gamePanel.addMouseListener(InputListener.createMouseAdapter());
         gameLoop.setGamePanel(gamePanel);
+
         inputHandler.setGamePanel(gamePanel);
 
         WordlHooks wordlHooks = new WordlHooks(world, gamePanel);

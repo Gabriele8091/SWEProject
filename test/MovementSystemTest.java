@@ -22,7 +22,7 @@ class MovementSystemTest {
         collisionManager = new CollisionManager(new ArrayList<>(), 10, 10, new ArrayList<>());
         movementSystem   = new MovementSystem(collisionManager, mockEntityManager);
 
-        // Creiamo il player e poi stubbiamo il getter sull'EntityManager
+
         player = new GameCharacter(5, 5, mockInputHandler, movementSystem, null, null, null);
         when(mockEntityManager.getGameCharacter()).thenReturn(player);
     }
@@ -37,8 +37,6 @@ class MovementSystemTest {
         when(mockInputHandler.isDown()).thenReturn(false);
         when(mockInputHandler.isLeft()).thenReturn(false);
         when(mockInputHandler.isRight()).thenReturn(false);
-
-
 
         player.update();
 
