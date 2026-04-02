@@ -9,26 +9,23 @@ actor "Nemico (Boss, Skeleton, etc.)" as enemy
 actor "sistema" as system
 
 
-    usecase "Muoversi nella Mappa" as Move
-    usecase "Calcolo Collisioni" as Collision
-    usecase "Attaccare (Melee)" as Attack
-    usecase "Attaccare a Distanza (Arco/Magia)" as Ranged
-    usecase "Generare Proiettile" as SpawnProj
-    usecase "Applicare Danno" as Damage
-    usecase "Eseguire Animazione" as Anim
-    usecase "Vincere" as Win
-    usecase "Morire" as Die
+    usecase "Muoviti (nella Mappa)" as Move
+    usecase "Calcola Collisioni" as Collision
+    usecase "Attacca (Melee)" as Attack
+    usecase "Attacca a Distanza (Arco/Magia)" as Ranged
+    usecase "Genera Proiettile" as SpawnProj
+    usecase "Applica Danno" as Damage
+    usecase "Esegui Animazione" as Anim
+
 
 
 player --> Move
 player --> Attack
 player --> Ranged
-player --> Win
-player --> Die
 
 enemy --> Move
 enemy --> Attack
-enemy --> Die
+
 
 system -->SpawnProj
 system -->Anim

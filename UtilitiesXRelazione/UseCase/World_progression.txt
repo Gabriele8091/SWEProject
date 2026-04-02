@@ -6,20 +6,22 @@ actor "Giocatore" as player
 actor "Sistema " as system
 
 
-    usecase "Entrare in una TriggerZone" as EnterTrigger
-    usecase "Notificare il World (Observer Pattern)" as NotifyWorld
-    usecase "Verificare condizione (Es: Nessun nemico rimasto)" as CheckEnemies
-    usecase "Caricare la nuova Mappa" as SwitchMap
-    
-  
+    usecase "Entra in una TriggerZone" as EnterTrigger
+    usecase "Notifica il World" as NotifyWorld
+    usecase "Verifica condizione sui nemici" as CheckEnemies
+    usecase "Carica la nuova Mappa" as SwitchMap
+
+
 
 player --> EnterTrigger
 
 
 EnterTrigger <.. NotifyWorld : <<include>>
 NotifyWorld <.. CheckEnemies : <<include>>
-CheckEnemies <.. SwitchMap : <<include>> 
+CheckEnemies <.. SwitchMap : <<include>>
 
 
 system --> SwitchMap
+system --> CheckEnemies
+system --> NotifyWorld
 @enduml

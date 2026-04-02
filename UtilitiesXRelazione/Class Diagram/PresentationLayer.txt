@@ -3,11 +3,6 @@ skinparam classAttributeIconSize 0
 skinparam linetype ortho
 skinparam packageStyle rectangle
 
-class InputHandler {
-    +processInput()
-    +keyPressed(code: int)
-    +keyReleased(code: int)
-  }
 
 package "Presentation Layer" {
   class GamePanel {
@@ -15,6 +10,11 @@ package "Presentation Layer" {
   }
 
   package Animations{
+  class InputListener{
+  +update()
+  +keyPressed(KeyEvent e)
+  +keyReleased(KeyEvent e)
+  }
 
   enum State {
     MENU
@@ -87,6 +87,7 @@ package MapRenders
 ' Relazioni essenziali
 
 JPanel <|-- GamePanel
+KeyListener <|-- InputListener
 GamePanel *-- EntityManager
 GamePanel *-- ProjectileSystem
 GamePanel *-- UIManager
@@ -96,7 +97,7 @@ GamePanel *-- ProjectileAnimationSystem
 GamePanel *-- TiledMapRenderer
 UIManager o-- State
 UIManager *-- EntityManager
-KeyListener <|.. InputHandler
+InputListener *-- InputHandler
 InputHandler *-- GamePanel
 InputHandler *-- JFrame
 movmentAnimationSystem *-- "Map *" Entity

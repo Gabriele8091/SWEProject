@@ -7,14 +7,14 @@ actor "Sistema (World/Map)" as system
 
 
     usecase "Interagire con l'ambiente" as Interact
-    usecase "Aprire Cassa" as OpenChest
-    usecase "Raccogliere Oggetto" as Loot
-    usecase "Interagire con Porta" as OpenDoor
-    usecase "Interagire con Scale" as Stairs
-    usecase "Entrare in una TriggerZone" as Trigger
-    usecase "Cambiare Mappa" as SwitchMap
-    usecase "Inserire in inventario" as PutInInventory
-    usecase "Collidere" as Collision
+    usecase "Apri Cassa" as OpenChest
+    usecase "Raccogli Oggetto" as Loot
+    usecase "Interagisci con Porta" as OpenDoor
+    usecase "Interagisci con Scale" as Stairs
+    usecase "Entra in una TriggerZone" as Trigger
+    usecase "Cambia Mappa" as SwitchMap
+    usecase "Inserisci in inventario" as PutInInventory
+    usecase "Collidi" as Collision
 
 
 player --> Interact

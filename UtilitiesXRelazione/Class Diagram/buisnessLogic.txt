@@ -9,9 +9,8 @@ package "Business Logic" {
   }
   class InputHandler {
     +update()
-    +keyPressed(code: int)
-    +keyReleased(code: int)
   }
+
 
   class World {
     +update()
@@ -64,7 +63,7 @@ package "Business Logic" {
 
 Runnable <|.. GameLoop
 GameLoop *-- EntityManager
-GameLoop *-- InputHandler
+
 GameLoop *-- GamePanel
 GameLoop *-- World
  updatable <|.. World
@@ -85,7 +84,7 @@ InputHandler *-- JFrame
 updatable <|.. EntityManager
 updatable <|.. ProjectileSystem
 observer <|.. EntityManager
-KeyListener <|.. InputHandler
+KeyListener <|.. InputListener
 EntityManager *-- CollisionManager
 EntityManager o-- "*" Entity
 EntityManager *-- InteractionSystem
@@ -99,4 +98,6 @@ InteractionSystem *-- worldObjectManager
 ProjectileSystem o-- "*" Projectile
 WorldHooks *-- World
 WorldHooks *-- GamePanel
+InputListener *-- InputHandler
+GameLoop *-- InputListener
 @enduml
