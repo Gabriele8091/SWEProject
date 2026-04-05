@@ -12,7 +12,7 @@ package DomainModel{
     package Entità
 
 }
-package BuisnessLogic{
+package BusinessLogic{
     package Handlers_and_Managers
 }
 package PresentationLayer{
@@ -21,12 +21,14 @@ package PresentationLayer{
 }
 actor user as User
 
-Entità <--> oggetti
-consumabili <--> MapObj
-MapObj <--> weapon
-weapon <--> consumabili
-MapRenders <--> Animations
-DomainModel <--> BuisnessLogic
-BuisnessLogic <--> PresentationLayer
-PresentationLayer <--> User
-BuisnessLogic <--> User
+
+
+
+
+
+DomainModel <-up- BusinessLogic
+
+
+BusinessLogic <-left- PresentationLayer
+PresentationLayer <-left- User
+

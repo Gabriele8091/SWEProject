@@ -319,10 +319,18 @@ class GameCharacter extends Entity {
         }
 
         if (inputHandler.isAttack() && canAttack()) { attack(); registerAttack(); }
-        if (inputHandler.isSwap())     inventory.switchEquippedItem();
-        if (inputHandler.isInteract()) interactionSystem.interactWithWorldObject(this);
-        if (inputHandler.isUse() && (inventory.getCurrentlyEquipped() instanceof Potion ||inventory.getCurrentlyEquipped() instanceof SpecialItem))
+        if (inputHandler.isSwap()) {
+            inventory.switchEquippedItem();
+            inputHandler.setSwapConsumed(true);
+        }
+        if (inputHandler.isInteract()) {
+            interactionSystem.interactWithWorldObject(this);
+            inputHandler.setInteractConsumed(true);
+        }
+        if (inputHandler.isUse() && (inventory.getCurrentlyEquipped() instanceof Potion || inventory.getCurrentlyEquipped() instanceof SpecialItem)) {
             inventory.useEquippedItem(this);
+            inputHandler.setUseConsumed(true);
+        }
 
         if (inputHandler.isRun()) {
             if (canRun) {

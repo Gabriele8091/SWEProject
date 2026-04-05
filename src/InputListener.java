@@ -15,7 +15,8 @@ class InputListener implements KeyListener {
         inputHandler.setDown(keys[KeyEvent.VK_S]);
         inputHandler.setLeft(keys[KeyEvent.VK_A]);
         inputHandler.setRight(keys[KeyEvent.VK_D]);
-        inputHandler.setRun(keys[KeyEvent.VK_R]);
+        // Supporta sia SHIFT (hint UI) sia R (compatibilita con vecchio binding)
+        inputHandler.setRun(keys[KeyEvent.VK_SHIFT]);
 
         inputHandler.setAttack(inputHandler.isMouseAttack());
 
