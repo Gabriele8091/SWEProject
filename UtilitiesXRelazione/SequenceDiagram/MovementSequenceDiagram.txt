@@ -17,7 +17,7 @@ activate input
 input --> player : (restituisce dirX, dirY)
 deactivate input
 
-player -> moveSys : elabora movimento (dirX, dirY)
+player -> moveSys : moveEntity(this,DirX,DirY)
 activate moveSys
 
 moveSys -> collision : checkCollision(targetX, targetY)
@@ -34,14 +34,12 @@ deactivate collision
 
 moveSys --> player : (calcolo completato)
 deactivate moveSys
-
-player -> animSys : animate(this)
-activate animSys
-animSys -> animSys : calcola frame in base al tempo
-animSys -> player : setCurrentSprite(frame)
-animSys --> player : (animazione aggiornata)
-deactivate animSys
-
-player --> gl : (fine update del player)
 deactivate player
+
+gl -> animSys : animate(this)
+activate animSys
+animSys -> animSys : compute
+animSys -> gl : setCurrentSprite(frame)
+animSys --> gl : (animazione aggiornata)
+deactivate animSys
 @enduml

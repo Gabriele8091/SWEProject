@@ -3,8 +3,8 @@ autonumber
 actor "Input / Player" as input
 
 participant "InteractionSystem" as interSys
-participant "Chest\n(WorldObject)" as chest
-participant "SpecialItem\n(Item)" as item
+participant "Chest" as chest
+participant "Item" as item
 participant "Inventory" as inv
 
 input -> interSys : interactWithWorldObject(player)

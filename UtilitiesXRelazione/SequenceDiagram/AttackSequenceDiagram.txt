@@ -11,6 +11,8 @@ participant "ProjectileSystem" as psys
 player -> asys : attack(player)
 activate asys
 
+
+asys -> asys : attackFromPlayer()
 asys -> inv : getCurrentlyEquipped()
 activate inv
 inv --> asys : return Spell
@@ -24,7 +26,7 @@ deactivate spell
 
 asys -> spell : consumeMana(player)
 activate spell
-spell --> asys
+spell --> asys : return true
 deactivate spell
 
 asys -> spell : getDamage()

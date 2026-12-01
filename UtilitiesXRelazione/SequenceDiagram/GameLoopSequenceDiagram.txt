@@ -6,10 +6,10 @@ actor "Motore/Thread" as thread
 participant "GameLoop" as gl
 participant "World" as w
 participant "EntityManager" as em
-participant "GameCharacter\n(Entity)" as player
+participant "Entities" as player
 participant "CollisionManager" as cm
 
-thread -> gl : run()
+thread -> gl : start()
 activate gl
 
 loop while running == true
